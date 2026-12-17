@@ -11,6 +11,7 @@ create table if not exists market_groups (
   facturacion text,
   liderazgo text,
   nota_rrhh text,
+  ma_reciente boolean not null default false,
   sort_order int not null,
   created_at timestamptz not null default now()
 );
