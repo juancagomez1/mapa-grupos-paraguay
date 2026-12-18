@@ -678,7 +678,7 @@ function renderResumen(){
   const conM_A = maDisponible ? gruposM_A.length : '—';
   const maTitle = maDisponible
     ? (gruposM_A.map(g=>g.grupo).join(' · ') || 'Ninguno')
-    : 'Pendiente: aplicar supabase_add_ma_flag.sql en Supabase';
+    : 'Pendiente: aplicar supabase/migrations/20261217224622_add_ma_flag.sql en Supabase';
   const conAlerta = data.filter(g=> (g.notaRRHH||"").includes("⚠️")).length;
 
   const stat = (value, label, title)=>{
