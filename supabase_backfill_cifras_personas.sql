@@ -15,16 +15,32 @@
 --  * Si un nombre de grupo no existe, el script FALLA (no se salta en silencio).
 -- =========================================================================
 
-begin;
+
+-- IMPORTANTE (fix 2026-12-18): todo el backfill va dentro de UN solo bloque
+-- "do". El SQL Editor de Supabase puede ejecutar cada sentencia por separado
+-- (y en conexiones distintas), así que las tablas temporales creadas en una
+-- sentencia no existían en la siguiente ("relation _cifras does not exist").
+-- Un único bloque corre en una sola conexión y es todo-o-nada: si algo falla,
+-- no queda nada cargado a medias.
+
+do $backfill$
+begin
+
+if not exists (select 1 from information_schema.columns
+                where table_name = 'market_groups' and column_name = 'empleados_num')
+   or to_regclass('market_people') is null then
+  raise exception 'Falta correr primero supabase_migration_fuentes_cifras_personas.sql';
+end if;
 
 -- -------------------------------------------------------------------------
 -- 1. Cifras numéricas por grupo
 -- -------------------------------------------------------------------------
+drop table if exists _cifras;
 create temp table _cifras (
   grupo text primary key,
   e_num int, e_prec text, e_alc text, e_anio smallint, e_fuente text,
   f_usd numeric, f_prec text, f_alc text, f_anio smallint, f_fuente text
-) on commit drop;
+);
 
 insert into _cifras values
 -- grupo                              emp    precisión     alcance    año   fuente emp                   fact USD     precisión   alcance    año   fuente fact
@@ -41,7 +57,6 @@ insert into _cifras values
 ($t$Grupo Vázquez$t$,                  5500, 'minimo',     'grupo',   null, null,                          null,        null,       null,      null, null);
 
 -- Falla si algún nombre no existe en producción.
-do $$
 declare faltan text;
 begin
   select string_agg(c.grupo, ', ') into faltan
@@ -50,7 +65,7 @@ begin
   if faltan is not null then
     raise exception 'Grupos no encontrados en market_groups: %', faltan;
   end if;
-end $$;
+end;
 
 update market_groups g set
   empleados_num         = c.e_num,
@@ -71,12 +86,13 @@ where g.name = c.grupo;
 -- -------------------------------------------------------------------------
 -- empresa_like: patrón para encontrar la empresa en market_companies del
 -- mismo grupo. Si no matchea exactamente 1 empresa, el script FALLA.
+drop table if exists _personas;
 create temp table _personas (
   orden int primary key,
   nombre text, familia boolean, estado text, nota_persona text,
   grupo text, cargo text, nivel text, empresa_like text, empresa_texto text,
   actual boolean, nota_cargo text
-) on commit drop;
+);
 
 insert into _personas values
 -- Azeta
@@ -138,14 +154,14 @@ insert into _personas values
 (42,$t$Víctor Hugo Vázquez$t$, true, null, null, $t$Grupo Vázquez$t$, $t$Fundador de Credicentro (1984)$t$, 'fundador', null, $t$Credicentro$t$, false, null);
 
 -- Cargos extra (misma persona, segunda posición)
+drop table if exists _cargos_extra;
 create temp table _cargos_extra (
   nombre text, cargo text, nivel text, empresa_texto text, actual boolean, nota text
-) on commit drop;
+);
 insert into _cargos_extra values
 ($t$Iván Dumot$t$, $t$Presidente$t$, 'directorio', $t$Centro de Importadores del Paraguay (CIP)$t$, true, $t$Gremio, no es empresa del grupo$t$);
 
 -- Validación: grupos existen y cada empresa_like matchea exactamente 1 empresa.
-do $$
 declare r record; n int;
 begin
   for r in select * from _personas loop
@@ -162,7 +178,7 @@ begin
       end if;
     end if;
   end loop;
-end $$;
+end;
 
 insert into market_people (nombre, es_familia_propietaria, estado, nota, fuente)
 select nombre, familia, estado, nota_persona,
@@ -191,7 +207,19 @@ select p.id, e.cargo, e.nivel, e.empresa_texto, e.actual, e.nota,
  where not exists (select 1 from market_positions x
                     where x.person_id = p.id and x.empresa_texto = e.empresa_texto);
 
-commit;
+
+drop table if exists _cifras;
+drop table if exists _personas;
+drop table if exists _cargos_extra;
+
+raise notice 'Backfill OK: % grupos con empleados, % con facturación, % personas, % cargos',
+  (select count(*) from market_groups where empleados_num is not null),
+  (select count(*) from market_groups where facturacion_usd is not null),
+  (select count(*) from market_people),
+  (select count(*) from market_positions);
+
+end
+$backfill$;
 
 -- =========================================================================
 -- Verificación:
