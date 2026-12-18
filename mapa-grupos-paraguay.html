@@ -270,6 +270,23 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 /* =========================================================================
+   h() — crea elementos del DOM con texto SEGURO. Todo lo que viene de la
+   base de datos (nombres, notas, fuentes) se inserta como texto plano con
+   textContent, nunca como HTML: si alguien carga un nombre con código
+   (<script>, <img onerror=…>), se muestra como texto y no se ejecuta.
+   No usar innerHTML con datos de Supabase.
+   ========================================================================= */
+function h(tag, className, ...children){
+  const e = document.createElement(tag);
+  if(className) e.className = className;
+  for(const c of children){
+    if(c == null || c === false) continue;
+    e.append(c instanceof Node ? c : String(c));
+  }
+  return e;
+}
+
+/* =========================================================================
    DATA — se carga desde Supabase en boot() (ver INIT al final del archivo).
    El tamaño de cada burbuja = cantidad de empresas mapeadas del grupo (dato
    contable y verificable). La columna "size" de Supabase era un orden de
@@ -405,7 +422,7 @@ function renderGrupos(){
 function renderMargenes(){
   document.getElementById('counter').textContent = (marketShare.length + marketScale.length) + " datos de mercado";
   const el = document.getElementById('margenes-scroll');
-  el.innerHTML = "";
+  el.replaceChildren();
 
   const caveat = document.createElement('div');
   caveat.className = 'mg-caveat';
@@ -417,14 +434,15 @@ function renderMargenes(){
   el.appendChild(t1);
 
   marketShare.forEach(m=>{
-    const c = document.createElement('div'); c.className='mg-card';
-    c.innerHTML = `
-      <div class="mg-top"><div class="mg-rubro">${m.rubro}</div><div class="mg-valor">${m.valor}%</div></div>
-      <div class="mg-empresa">${m.grupo} · ${m.empresa}</div>
-      <div class="mg-bar-track"><div class="mg-bar-fill" style="width:${m.valor}%"></div></div>
-      <div class="mg-dato">${m.dato}</div>
-      <div class="mg-fuente">Fuente: ${m.fuente}</div>`;
-    el.appendChild(c);
+    const valor = Number.isFinite(m.valor) ? m.valor : 0;
+    const fill = h('div','mg-bar-fill');
+    fill.style.width = Math.max(0, Math.min(100, valor)) + '%';
+    el.appendChild(h('div','mg-card',
+      h('div','mg-top', h('div','mg-rubro', m.rubro), h('div','mg-valor', valor + '%')),
+      h('div','mg-empresa', m.grupo + ' · ' + m.empresa),
+      h('div','mg-bar-track', fill),
+      h('div','mg-dato', m.dato),
+      h('div','mg-fuente', 'Fuente: ' + m.fuente)));
   });
 
   const t2 = document.createElement('div');
@@ -432,13 +450,11 @@ function renderMargenes(){
   el.appendChild(t2);
 
   marketScale.forEach(m=>{
-    const c = document.createElement('div'); c.className='mg-card';
-    c.innerHTML = `
-      <div class="mg-top"><div class="mg-rubro">${m.rubro}</div></div>
-      <div class="mg-empresa">${m.grupo} · ${m.empresa}</div>
-      <div class="mg-dato">${m.dato}</div>
-      <div class="mg-fuente">Fuente: ${m.fuente}</div>`;
-    el.appendChild(c);
+    el.appendChild(h('div','mg-card',
+      h('div','mg-top', h('div','mg-rubro', m.rubro)),
+      h('div','mg-empresa', m.grupo + ' · ' + m.empresa),
+      h('div','mg-dato', m.dato),
+      h('div','mg-fuente', 'Fuente: ' + m.fuente)));
   });
 }
 
@@ -652,7 +668,7 @@ function renderCompetencia(){
 function renderResumen(){
   document.getElementById('counter').textContent = data.length + " grupos mapeados";
   const el = document.getElementById('resumen-scroll');
-  el.innerHTML = "";
+  el.replaceChildren();
 
   const totalEmpresas = data.reduce((a,g)=>a+g.empresas.length,0);
   // M&A activo: flag curado en Supabase (market_groups.ma_reciente), no búsqueda de palabras en la nota.
@@ -665,14 +681,16 @@ function renderResumen(){
     : 'Pendiente: aplicar supabase_add_ma_flag.sql en Supabase';
   const conAlerta = data.filter(g=> (g.notaRRHH||"").includes("⚠️")).length;
 
-  const grid = document.createElement('div');
-  grid.className = 'rs-stat-grid';
-  grid.innerHTML = `
-    <div class="rs-stat"><div class="rs-stat-value">${data.length}</div><div class="rs-stat-label">Grupos mapeados</div></div>
-    <div class="rs-stat"><div class="rs-stat-value">${totalEmpresas}</div><div class="rs-stat-label">Empresas identificadas</div></div>
-    <div class="rs-stat" title="${maTitle}"><div class="rs-stat-value">${conM_A}</div><div class="rs-stat-label">Con M&A reciente (2023+)</div></div>
-    <div class="rs-stat"><div class="rs-stat-value">${conAlerta}</div><div class="rs-stat-label">Con alerta de due diligence</div></div>`;
-  el.appendChild(grid);
+  const stat = (value, label, title)=>{
+    const s = h('div','rs-stat', h('div','rs-stat-value', value), h('div','rs-stat-label', label));
+    if(title) s.title = title;
+    return s;
+  };
+  el.appendChild(h('div','rs-stat-grid',
+    stat(data.length, 'Grupos mapeados'),
+    stat(totalEmpresas, 'Empresas identificadas'),
+    stat(conM_A, 'Con M&A reciente (2023+)', maTitle),
+    stat(conAlerta, 'Con alerta de due diligence')));
 
   // distribución por rubro principal (conteo de empresas por rubro de nivel grupo)
   const secTitle = document.createElement('div');
@@ -683,22 +701,17 @@ function renderResumen(){
   const secArr = Object.entries(secCounts).sort((a,b)=>b[1]-a[1]).slice(0,10);
   const maxCount = secArr.length ? secArr[0][1] : 1;
   secArr.forEach(([sector,count])=>{
-    const row = document.createElement('div'); row.className='rs-sector-row';
-    row.innerHTML = `<div class="rs-sector-name">${sector}</div>
-      <div class="rs-sector-track"><div class="rs-sector-fill" style="width:${(count/maxCount*100)}%;background:${grupoColorList[0]}"></div></div>
-      <div class="rs-sector-count">${count}</div>`;
-    el.appendChild(row);
+    el.appendChild(sectorRow(sector, count/maxCount*100, grupoColorList[0], count));
   });
 
   // ranking de grupos por cantidad de empresas mapeadas
   const rankTitle = document.createElement('div');
   rankTitle.className = 'mg-section-title'; rankTitle.textContent = 'Grupos por empresas mapeadas';
   el.appendChild(rankTitle);
+  const maxEmpresas = Math.max(1, ...data.map(x=>x.empresas.length));
   [...data].sort((a,b)=>b.empresas.length-a.empresas.length).forEach(g=>{
-    const row = document.createElement('div'); row.className='rs-sector-row clickable';
-    row.innerHTML = `<div class="rs-sector-name">${g.grupo.replace('Grupo ','')}</div>
-      <div class="rs-sector-track"><div class="rs-sector-fill" style="width:${(g.empresas.length/Math.max(...data.map(x=>x.empresas.length))*100)}%;background:${grupoColor(g.grupo)}"></div></div>
-      <div class="rs-sector-count">${g.empresas.length}</div>`;
+    const row = sectorRow(g.grupo.replace('Grupo ',''), g.empresas.length/maxEmpresas*100, grupoColor(g.grupo), g.empresas.length);
+    row.classList.add('clickable');
     row.addEventListener('click', ()=>openPanel(g));
     el.appendChild(row);
   });
@@ -710,13 +723,14 @@ function renderResumen(){
 function renderPersonas(){
   document.getElementById('counter').textContent = "Liderazgo de " + data.length + " grupos";
   const el = document.getElementById('personas-scroll');
-  el.innerHTML = "";
+  el.replaceChildren();
   data.forEach(g=>{
-    const card = document.createElement('div'); card.className='pc-card';
-    card.innerHTML = `
-      <div class="pc-top"><span class="pc-dot" style="background:${grupoColor(g.grupo)}"></span><span class="pc-grupo">${g.grupo}</span></div>
-      <div class="pc-lideres">${g.liderazgo || 'N/D'}</div>
-      <div class="pc-meta">${g.rubro} · ${g.empresas.length} empresas · ${g.empleados || 'empleados N/D'}</div>`;
+    const dot = h('span','pc-dot');
+    dot.style.background = grupoColor(g.grupo);
+    const card = h('div','pc-card',
+      h('div','pc-top', dot, h('span','pc-grupo', g.grupo)),
+      h('div','pc-lideres', g.liderazgo || 'N/D'),
+      h('div','pc-meta', g.rubro + ' · ' + g.empresas.length + ' empresas · ' + (g.empleados || 'empleados N/D')));
     card.addEventListener('click', ()=>openPanel(g));
     el.appendChild(card);
   });
@@ -832,7 +846,7 @@ function openLeafPanel(leaf){
   const lideresWrap = document.getElementById('p-lideres-wrap');
   const notaEl = document.getElementById('p-nota');
   const empresasEl = document.getElementById('p-empresas');
-  empresasEl.innerHTML = "";
+  empresasEl.replaceChildren();
 
   const badgeTxt = leaf.badge ? (leaf.badge==='gptw' ? '💚 Reconocida como Great Place to Work.' : '🏆 Reconocida en rankings de Top of Mind.') : '';
 
@@ -854,9 +868,7 @@ function openLeafPanel(leaf){
     t1.textContent = hermanas.length ? ('Otras empresas de ' + g.grupo + ' (' + hermanas.length + ')') : (g.grupo + ' — sin otras empresas mapeadas');
     empresasEl.appendChild(t1);
     hermanas.forEach(e=>{
-      const div = document.createElement('div'); div.className='empresa';
-      div.innerHTML = `<div class="empresa-nombre">${e.nombre}${badgeHtml(e.badge)}</div><div class="empresa-rubro">${e.rubro}</div>`;
-      empresasEl.appendChild(div);
+      empresasEl.appendChild(empresaRow(e.nombre, e.badge, e.rubro));
     });
   } else {
     statsEl.style.display = 'none';
@@ -874,29 +886,35 @@ function openLeafPanel(leaf){
   empresasEl.appendChild(t2);
   if(competitors.length){
     competitors.forEach(c=>{
-      const div = document.createElement('div'); div.className='empresa';
-      div.innerHTML = `<div class="empresa-nombre">${c.name}${badgeHtml(c.badge)}</div><div class="empresa-rubro">${c.source==='grupo'? c.grupo.grupo : 'Independiente'}</div>`;
-      empresasEl.appendChild(div);
+      empresasEl.appendChild(empresaRow(c.name, c.badge, c.source==='grupo'? c.grupo.grupo : 'Independiente'));
     });
   } else {
-    const div = document.createElement('div'); div.className='empresa';
-    div.innerHTML = `<div class="empresa-rubro">No mapeamos todavía otra empresa en "${leaf.rubro}" — puede ser una categoría muy específica o un hueco de investigación pendiente.</div>`;
-    empresasEl.appendChild(div);
+    empresasEl.appendChild(h('div','empresa',
+      h('div','empresa-rubro', 'No mapeamos todavía otra empresa en "' + leaf.rubro + '" — puede ser una categoría muy específica o un hueco de investigación pendiente.')));
   }
 
   panel.classList.add('open'); overlay.classList.add('open');
 }
 
-function badgeHtml(badge){
-  if(badge==='gptw') return '<span class="badge badge-gptw">💚 GPTW</span>';
-  if(badge==='topofmind') return '<span class="badge badge-topofmind">🏆 Top of Mind</span>';
-  return '';
+function badgeEl(badge){
+  if(badge==='gptw') return h('span','badge badge-gptw','💚 GPTW');
+  if(badge==='topofmind') return h('span','badge badge-topofmind','🏆 Top of Mind');
+  return null;
+}
+function empresaRow(nombre, badge, sub){
+  return h('div','empresa', h('div','empresa-nombre', nombre, badgeEl(badge)), h('div','empresa-rubro', sub));
+}
+function sectorRow(name, pct, color, count){
+  const fill = h('div','rs-sector-fill');
+  fill.style.width = pct + '%';
+  fill.style.background = color;
+  return h('div','rs-sector-row', h('div','rs-sector-name', name), h('div','rs-sector-track', fill), h('div','rs-sector-count', count));
 }
 
 function renderPanorama(){
   document.getElementById('counter').textContent = "Actores independientes del mercado";
   const el = document.getElementById('panorama-scroll');
-  el.innerHTML = "";
+  el.replaceChildren();
   const intro = document.createElement('div');
   intro.className = 'mg-caveat';
   intro.textContent = "Estas empresas NO pertenecen a los grupos familiares mapeados en las otras pestañas — se listan acá para completar el panorama competitivo de cada rubro. Lista no exhaustiva.";
@@ -905,9 +923,7 @@ function renderPanorama(){
     const t = document.createElement('div'); t.className='mg-section-title'; t.textContent = sec.rubro;
     el.appendChild(t);
     sec.items.forEach(it=>{
-      const c = document.createElement('div'); c.className='pn-card';
-      c.innerHTML = `<div class="pn-nombre">${it.nombre}${badgeHtml(it.badge)}</div><div class="pn-nota">${it.nota}</div>`;
-      el.appendChild(c);
+      el.appendChild(h('div','pn-card', h('div','pn-nombre', it.nombre, badgeEl(it.badge)), h('div','pn-nota', it.nota || '')));
     });
   });
 }
@@ -934,14 +950,12 @@ function openPanel(d){
   notaEl.textContent = d.notaRRHH || ('Grupo con ' + d.empresas.length + ' empresas mapeadas.');
   notaEl.style.display = 'block';
   const cont = document.getElementById('p-empresas');
-  cont.innerHTML = "";
+  cont.replaceChildren();
   const t = document.createElement('div'); t.className='mg-section-title'; t.style.marginTop='2px';
   t.textContent = 'Empresas del grupo (' + d.empresas.length + ')';
   cont.appendChild(t);
   d.empresas.forEach(e=>{
-    const div = document.createElement('div'); div.className = "empresa";
-    div.innerHTML = `<div class="empresa-nombre">${e.nombre}${badgeHtml(e.badge)}</div><div class="empresa-rubro">${e.rubro}</div>`;
-    cont.appendChild(div);
+    cont.appendChild(empresaRow(e.nombre, e.badge, e.rubro));
   });
   panel.classList.add('open'); overlay.classList.add('open');
 }
@@ -1031,9 +1045,9 @@ async function boot(){
   } catch(err){
     console.error('Error cargando datos desde Supabase:', err);
     document.getElementById('counter').textContent = 'Error al cargar datos';
-    document.getElementById('resumen-scroll').innerHTML =
-      '<div class="mg-caveat">⚠️ No se pudieron cargar los datos desde Supabase. Revisá la conexión a internet y que SUPABASE_ANON_KEY esté configurada correctamente en el HTML. Detalle: '
-      + (err && err.message ? err.message : String(err)) + '</div>';
+    document.getElementById('resumen-scroll').replaceChildren(h('div','mg-caveat',
+      '⚠️ No se pudieron cargar los datos desde Supabase. Revisá la conexión a internet y que SUPABASE_ANON_KEY esté configurada correctamente en el HTML. Detalle: '
+      + (err && err.message ? err.message : String(err))));
   }
 }
 boot();
