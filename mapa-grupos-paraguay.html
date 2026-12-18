@@ -238,7 +238,7 @@
     <div id="personas-scroll"></div>
   </div>
 
-  <div class="note" id="footNote">Fuentes: prensa económica y sitios corporativos públicos · Grupo Cartes reorganizado en 2023-2025 (sanciones OFAC, herencia a Cartes Montaña) · tamaños ilustrativos</div>
+  <div class="note" id="footNote">Fuentes: prensa económica y sitios corporativos públicos · Grupo Cartes reorganizado en 2023-2025 (sanciones OFAC, herencia a Cartes Montaña) · tamaño de burbuja = empresas mapeadas</div>
 </div>
 
 <div id="overlay"></div>
@@ -271,8 +271,9 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 /* =========================================================================
    DATA — se carga desde Supabase en boot() (ver INIT al final del archivo).
-   "size" es un orden de magnitud ILUSTRATIVO para el layout de burbujas,
-   no una cifra oficial de facturación.
+   El tamaño de cada burbuja = cantidad de empresas mapeadas del grupo (dato
+   contable y verificable). La columna "size" de Supabase era un orden de
+   magnitud inventado y ya no se usa ni se exporta.
    ========================================================================= */
 let data = [];
 
@@ -369,8 +370,9 @@ function renderGrupos(){
     return;
   }
 
-  const rScale = d3.scaleSqrt().domain([0, d3.max(data,d=>d.size)]).range([10, Math.min(width,height)*0.17]);
-  const nodes = filtered.map(d=>({...d, r: rScale(d.size)}));
+  // radio proporcional (área) a la cantidad de empresas mapeadas — no a una cifra de facturación
+  const rScale = d3.scaleSqrt().domain([0, d3.max(data,d=>d.empresas.length) || 1]).range([10, Math.min(width,height)*0.17]);
+  const nodes = filtered.map(d=>({...d, r: rScale(d.empresas.length)}));
   const g = gGruposZoom;
 
   const node = g.selectAll("g.node").data(nodes).join("g")
@@ -653,7 +655,14 @@ function renderResumen(){
   el.innerHTML = "";
 
   const totalEmpresas = data.reduce((a,g)=>a+g.empresas.length,0);
-  const conM_A = data.filter(g=> (g.notaRRHH||"").match(/compr|adquir|fusi|integr/i)).length;
+  // M&A activo: flag curado en Supabase (market_groups.ma_reciente), no búsqueda de palabras en la nota.
+  // Si la columna todavía no existe (migración sin aplicar) se muestra "—" en vez de un número dudoso.
+  const maDisponible = data.some(g=> typeof g.maReciente === 'boolean');
+  const gruposM_A = data.filter(g=> g.maReciente === true);
+  const conM_A = maDisponible ? gruposM_A.length : '—';
+  const maTitle = maDisponible
+    ? (gruposM_A.map(g=>g.grupo).join(' · ') || 'Ninguno')
+    : 'Pendiente: aplicar supabase_add_ma_flag.sql en Supabase';
   const conAlerta = data.filter(g=> (g.notaRRHH||"").includes("⚠️")).length;
 
   const grid = document.createElement('div');
@@ -661,7 +670,7 @@ function renderResumen(){
   grid.innerHTML = `
     <div class="rs-stat"><div class="rs-stat-value">${data.length}</div><div class="rs-stat-label">Grupos mapeados</div></div>
     <div class="rs-stat"><div class="rs-stat-value">${totalEmpresas}</div><div class="rs-stat-label">Empresas identificadas</div></div>
-    <div class="rs-stat"><div class="rs-stat-value">${conM_A}</div><div class="rs-stat-label">Con M&A activo reciente</div></div>
+    <div class="rs-stat" title="${maTitle}"><div class="rs-stat-value">${conM_A}</div><div class="rs-stat-label">Con M&A reciente (2023+)</div></div>
     <div class="rs-stat"><div class="rs-stat-value">${conAlerta}</div><div class="rs-stat-label">Con alerta de due diligence</div></div>`;
   el.appendChild(grid);
 
@@ -717,7 +726,7 @@ function renderPersonas(){
    EXPORTAR DATASET COMPLETO A JSON
    ========================================================================= */
 document.getElementById('exportBtn').addEventListener('click', ()=>{
-  const payload = { generado: new Date().toISOString(), grupos: data, marketShare, marketScale };
+  const payload = { generado: new Date().toISOString(), grupos: data, independientes, marketShare, marketScale };
   const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -965,9 +974,9 @@ async function boot(){
       (companiesByGroup[c.group_id] ||= []).push({ nombre:c.nombre, rubro:c.rubro, badge:c.badge });
     });
     data = groupsRes.data.map(g=>({
-      grupo: g.name, rubro: g.rubro, size: g.size,
+      grupo: g.name, rubro: g.rubro,
       empleados: g.empleados, facturacion: g.facturacion, liderazgo: g.liderazgo,
-      notaRRHH: g.nota_rrhh,
+      notaRRHH: g.nota_rrhh, maReciente: g.ma_reciente,
       empresas: companiesByGroup[g.id] || []
     }));
 
