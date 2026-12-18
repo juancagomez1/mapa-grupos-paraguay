@@ -9,7 +9,7 @@ Primera versión. **Todavía no se ejecutó en Supabase.**
 | `supabase_migration_fuentes_cifras_personas.sql` | Cambia el esquema. No borra ni renombra nada. |
 | `supabase_backfill_cifras_personas.sql` | Carga cifras y personas desde el texto que ya está en la base. |
 
-Orden: correr primero la migración y después el backfill, en el SQL Editor de Supabase. Los dos son idempotentes, así que se pueden correr dos veces sin duplicar nada. Cada uno va dentro de una transacción: si algo falla, no queda nada a medias.
+**Forma más simple:** pegar `supabase_aplicar_fuentes_cifras_personas.sql` completo en el SQL Editor y darle Run (incluye migración + backfill). Si se corren por separado: primero la migración, después el backfill.
 
 ## Cambios de esquema
 
