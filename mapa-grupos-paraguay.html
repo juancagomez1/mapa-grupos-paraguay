@@ -935,12 +935,12 @@ function mutedZoneColor(zone){
   const base = d3.color(zoneColors[zone] || '#5B6B7C');
   return base ? base.darker(0.7).formatHex() : '#5B6B7C';
 }
-function buildAllLeaves(){
+function buildAllLeaves(groups){
   const leaves = [];
-  data.forEach(g=> g.empresas.forEach(e=> leaves.push({
+  groups.forEach(g=> g.empresas.forEach(e=> leaves.push({
     name:e.nombre, rubro:e.rubro, canon:canonOf(e.rubro), zone:zoneOf(e.rubro), source:'grupo', grupo:g,
     id:e.id, situacion:e.situacion,
-    color: e.situacion ? SIT_GRAY : grupoColor(g.grupo), badge:e.badge,
+    color: (e.situacion || isInactiva(g.situacion)) ? SIT_GRAY : grupoColor(g.grupo), badge:e.badge,
     fuente:e.fuente, fuente_url:e.fuente_url, verificado_at:e.verificado_at
   })));
   independientes.forEach(sec=> sec.items.forEach(it=>{
@@ -954,7 +954,7 @@ function buildAllLeaves(){
   }));
   return leaves;
 }
-let allLeaves = [];
+let allLeaves = [], allLeavesFull = [], dataAll = [];
 
 /* =========================================================================
    TAB 3 — Competencia por rubro (vista orbital) — POR EMPRESA INDIVIDUAL.
@@ -1122,8 +1122,10 @@ function renderResumen(){
   // empresas en problemas: aviso con enlace a la pestaña Alertas
   const enProblemas = countEnProblemas();
   if(enProblemas){
+    const fuera = dataAll.filter(g=> isInactiva(g.situacion)).map(g=>g.grupo);
     const av = h('div','mg-caveat clickable', '⚠️ ' + enProblemas + (enProblemas===1 ? ' empresa o grupo con' : ' empresas o grupos con') +
-      ' problemas recientes (impagos, bajas de calificación, intervención o quiebra). Ver la pestaña Alertas ›');
+      ' problemas recientes (impagos, bajas de calificación, intervención o quiebra).' +
+      (fuera.length ? ' Ya no se cuentan en el mapa porque no operan: ' + fuera.join(', ') + '.' : '') + ' Ver la pestaña Alertas ›');
     av.style.cursor = 'pointer';
     av.addEventListener('click', ()=>{ switchTab('alertas'); setRoute('#alertas'); });
     makeClickable(av, 'Ver la pestaña Alertas', ()=>{ switchTab('alertas'); setRoute('#alertas'); });
@@ -1622,7 +1624,7 @@ function openLeafPanel(leaf){
 
   if(leaf.source==='grupo'){
     const g = leaf.grupo;
-    const hermanas = allLeaves.filter(l=> l.grupo===g && l.name!==leaf.name);
+    const hermanas = allLeavesFull.filter(l=> l.grupo===g && l.name!==leaf.name);
     const t1 = domEl('div','mg-section-title', hermanas.length ? ('Otras empresas de ' + g.grupo + ' (' + hermanas.length + ')') : (g.grupo + ' — sin otras empresas mapeadas'));
     empresasEl.appendChild(t1);
     hermanas.forEach(h=> empresasEl.appendChild(companyRow(h, h.rubro)));
@@ -1683,6 +1685,9 @@ const ALERTA_TIPO_LABEL = {
   intervencion:'Intervención', quiebra:'Quiebra', cierre:'Cierre', otro:'Otro'
 };
 let alertas = [], alertasError = null;
+/* Ya no opera: sale del mapa principal y queda solo como registro. */
+const SIT_INACTIVA = new Set(['intervenida','en_quiebra','cerrada']);
+function isInactiva(sit){ return !!sit && SIT_INACTIVA.has(sit); }
 function sitTag(sit){
   if(!sit) return null;
   const t = domEl('span','sit-tag', SITUACION_LABEL[sit] || sit);
@@ -1690,7 +1695,7 @@ function sitTag(sit){
   return t;
 }
 function countEnProblemas(){
-  const conSit = data.filter(g=>g.situacion).length + allLeaves.filter(l=>l.situacion).length;
+  const conSit = dataAll.filter(g=>g.situacion).length + allLeavesFull.filter(l=>l.situacion).length;
   const fuera = new Set(alertas.filter(a=> a.empresa_texto && !a.company_id && !a.group_id && !a.independent_item_id).map(a=>a.empresa_texto)).size;
   return conSit + fuera;
 }
@@ -1736,16 +1741,16 @@ function renderAlertas(){
     return;
   }
   // una tarjeta por empresa o grupo, ordenadas por su hecho más reciente
-  const groupById = new Map(data.map(g=>[g.id, g]));
-  const leafById = new Map(allLeaves.filter(l=>l.source==='grupo').map(l=>[l.id, l]));
-  const itemById = new Map(allLeaves.filter(l=>l.source==='independiente').map(l=>[l.id, l]));
+  const groupById = new Map(dataAll.map(g=>[g.id, g]));
+  const leafById = new Map(allLeavesFull.filter(l=>l.source==='grupo').map(l=>[l.id, l]));
+  const itemById = new Map(allLeavesFull.filter(l=>l.source==='independiente').map(l=>[l.id, l]));
   const cards = new Map();
   const keyOf = a=> a.company_id ? 'c' + a.company_id : a.independent_item_id ? 'i' + a.independent_item_id : a.group_id ? 'g' + a.group_id : 't' + a.empresa_texto;
   [...alertas].sort((a,b)=> String(b.fecha).localeCompare(String(a.fecha)))
     .forEach(a=>{ const k = keyOf(a); if(!cards.has(k)) cards.set(k, []); cards.get(k).push(a); });
   // también las que tienen situación cargada pero todavía sin hechos
-  data.forEach(g=>{ if(g.situacion && !cards.has('g' + g.id)) cards.set('g' + g.id, []); });
-  allLeaves.forEach(l=>{ const k = (l.source==='grupo' ? 'c' : 'i') + l.id; if(l.situacion && !cards.has(k)) cards.set(k, []); });
+  dataAll.forEach(g=>{ if(g.situacion && !cards.has('g' + g.id)) cards.set('g' + g.id, []); });
+  allLeavesFull.forEach(l=>{ const k = (l.source==='grupo' ? 'c' : 'i') + l.id; if(l.situacion && !cards.has(k)) cards.set(k, []); });
   const ordered = [...cards.entries()].sort((x,y)=> String((y[1][0]||{}).fecha||'').localeCompare(String((x[1][0]||{}).fecha||'')));
   document.getElementById('counter').textContent = ordered.length + (ordered.length===1 ? ' empresa con alertas' : ' empresas con alertas');
   if(!ordered.length){ el.appendChild(h('div','mg-caveat','Sin alertas registradas.')); return; }
@@ -1900,8 +1905,11 @@ let gsIndex = [], gsCurrent = [], gsSel = 0;
 const GS_TYPE_ORDER = ['Grupo','Empresa','Persona','Rubro'];
 function buildSearchIndex(){
   gsIndex = [];
-  data.forEach(g=> gsIndex.push({ type:'Grupo', label:g.grupo, sub:g.rubro + ' · ' + g.empresas.length + ' empresas', go:()=>openPanel(g) }));
-  allLeaves.forEach(l=> gsIndex.push({ type:'Empresa', label:l.name, sub:(l.source==='grupo' ? l.grupo.grupo : 'Independiente') + ' · ' + l.rubro, go:()=>openLeafPanel(l) }));
+  const marca = sit=> isInactiva(sit) ? ' · ' + SITUACION_LABEL[sit] + ' (no opera)' : (sit ? ' · ' + SITUACION_LABEL[sit] : '');
+  dataAll.forEach(g=> gsIndex.push({ type:'Grupo', label:g.grupo, sub:g.rubro + ' · ' + g.empresas.length + ' empresas' + marca(g.situacion), go:()=>openPanel(g) }));
+  allLeavesFull.forEach(l=> gsIndex.push({ type:'Empresa', label:l.name,
+    sub:(l.source==='grupo' ? l.grupo.grupo : 'Independiente') + ' · ' + l.rubro + marca(l.situacion || (l.grupo && isInactiva(l.grupo.situacion) ? l.grupo.situacion : null)),
+    go:()=>openLeafPanel(l) }));
   const seen = new Set();
   peoplePositions.forEach(p=>{
     if(seen.has(p.person_id)) return; seen.add(p.person_id);
@@ -1991,7 +1999,7 @@ function openPanel(d){
   cont.replaceChildren();
   appendAlertSection(cont, alertas.filter(a=> a.group_id===d.id || d.empresas.some(e=> e.id===a.company_id)), d.situacion);
   cont.appendChild(domEl('div','mg-section-title','Empresas del grupo (' + d.empresas.length + ')'));
-  allLeaves.filter(l=>l.grupo===d).forEach(l=> cont.appendChild(companyRow(l, l.rubro)));
+  allLeavesFull.filter(l=>l.grupo===d).forEach(l=> cont.appendChild(companyRow(l, l.rubro)));
   appendPeopleSection(cont, peoplePositions.filter(p=>p.grupo===d.grupo), 'Personas del grupo');
   setRoute('#grupo/' + encodeURIComponent(d.grupo));
   showPanel();
@@ -2099,7 +2107,7 @@ function applyData(raw){
     (companiesByGroup[c.group_id] ||= []).push({ id:c.id, situacion:c.situacion || null, nombre:c.nombre, rubro:c.rubro, badge:c.badge,
       fuente:c.fuente, fuente_url:c.fuente_url, verificado_at:c.verificado_at });
   });
-  data = raw.market_groups.map(g=>({
+  dataAll = raw.market_groups.map(g=>({
     id: g.id, situacion: g.situacion || null,
     grupo: g.name, rubro: g.rubro,
     empleados: g.empleados, facturacion: g.facturacion, liderazgo: g.liderazgo,
@@ -2107,6 +2115,10 @@ function applyData(raw){
     fuente: g.fuente, fuente_url: g.fuente_url, verificado_at: g.verificado_at,
     empresas: companiesByGroup[g.id] || []
   }));
+  // Mapa principal = solo lo que opera HOY. Lo intervenido, en quiebra o
+  // cerrado sale de las burbujas, el resumen, competencia y zonal, y queda
+  // como registro en la pestaña Alertas (y en el buscador, marcado).
+  data = dataAll.filter(g=> !isInactiva(g.situacion));
 
   const itemsBySection = {};
   raw.market_independent_items.forEach(it=>{
@@ -2124,7 +2136,8 @@ function applyData(raw){
   const rubros = ["todos", ...new Set(data.map(d=>d.rubro))];
   activeRubro = fillChips(chipRow, rubros, 'rubro', r=> r==="todos" ? {text:"Todos"} : {text:r, color:colorFor(r)}, activeRubro);
 
-  allLeaves = buildAllLeaves();
+  allLeavesFull = buildAllLeaves(dataAll);
+  allLeaves = allLeavesFull.filter(l=> !isInactiva(l.situacion) && !(l.grupo && isInactiva(l.grupo.situacion)));
   competenciaIndex = buildCompetenciaIndex();
   rubroKeys = Object.keys(competenciaIndex).sort((a,b)=> competenciaIndex[b].length - competenciaIndex[a].length);
   const compDefault = rubroKeys.includes(activeCompRubro) ? activeCompRubro : (rubroKeys.find(k=> !k.startsWith(SIN_CLASIFICAR)) || rubroKeys[0]);
@@ -2150,8 +2163,8 @@ function applyData(raw){
   pendingProposals = raw.propuestasError ? { count:null, items:[], error:raw.propuestasError, capped:false }
     : { count: props.length, items: props.slice(0,5), error:null, capped: props.length >= PROPUESTAS_MAX };
   groupByName.clear(); leafByName.clear();
-  data.forEach(g=> groupByName.set(g.grupo, g));
-  allLeaves.forEach(l=>{ if(!leafByName.has(l.name)) leafByName.set(l.name, l); });
+  dataAll.forEach(g=> groupByName.set(g.grupo, g));
+  allLeavesFull.forEach(l=>{ if(!leafByName.has(l.name)) leafByName.set(l.name, l); });
   fillPersonasFilters();
   buildSearchIndex();
 }
