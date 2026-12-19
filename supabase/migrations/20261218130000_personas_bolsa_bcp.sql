@@ -13,7 +13,8 @@
 --   * Se puede correr más de una vez: no duplica personas ni cargos.
 --   * Sin tablas temporales (el editor de Supabase las pierde entre sentencias).
 --
--- Requiere: supabase_aplicar_fuentes_cifras_personas.sql ya corrido.
+-- Requiere: 20261217224825_fuentes_cifras_personas.sql (ya aplicado).
+-- Estado: FALTA APLICAR en producción.
 -- =========================================================================
 
 do $$
@@ -26,7 +27,7 @@ declare
   v_fuente_ref text;
 begin
   if to_regclass('market_people') is null or to_regclass('market_positions') is null then
-    raise exception 'Falta correr primero supabase_aplicar_fuentes_cifras_personas.sql';
+    raise exception 'Falta aplicar primero 20261217224825_fuentes_cifras_personas.sql';
   end if;
 
   for r in
