@@ -1,6 +1,6 @@
-# Guía de consulta para un copiloto de IA (Incentiva AI)
+# Guía de consulta para un copiloto de IA
 
-Este documento es el contrato para que cualquier asistente de IA (Incentiva AI, o
+Este documento es el contrato para que cualquier asistente de IA (propio
 cualquier otro) consulte el dataset del Mapa de Grupos Empresariales de Paraguay
 sin tener que leer `mapa-grupos-paraguay.html` ni reimplementar su lógica.
 

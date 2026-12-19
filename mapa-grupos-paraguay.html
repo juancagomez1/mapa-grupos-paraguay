@@ -9,14 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
 <style>
-  /* =========================================================================
-     Paleta y tipografía (sin marca por ahora; antes seguía el manual de una marca
-     v2, set. 2025) — Azul Marino #005283, Verde Petróleo #4D858D, Gris
-     #D7E0E0, Amarillo #FDD64C como acento. Tipografía corporativa: Mundial
-     Narrow Variable (sustituida acá por Barlow Condensed, su equivalente
-     libre vía Google Fonts) para títulos; Helvetica (system font stack,
-     recomendación explícita del manual) para texto de cuerpo.
-     ========================================================================= */
+  /* Paleta clara y cálida (sin marca). Títulos en Fraunces, texto en Inter. */
   :root{
     --ink:#F4F1EB; --ink-2:#FFFFFF; --paper:#23201C; --paper-dim:#5F5850; --bubble-ink:#1E1B18;
     --accent:#C2552D; --teal:#2F7A72; --slate:#857B70; --line: rgba(35,32,28,0.10);
@@ -75,7 +68,7 @@
   svg{width:100%;height:100%;display:block;}
 
   .bubble-label{font-family:Inter;font-weight:600;fill:var(--bubble-ink);pointer-events:none;text-anchor:middle;}
-  .bubble-sub{font-family:Inter;fill:var(--bubble-ink);opacity:0.55;pointer-events:none;text-anchor:middle;}
+  .bubble-sub{font-family:Inter;fill:var(--bubble-ink);opacity:0.72;pointer-events:none;text-anchor:middle;}
   .bubble{cursor:pointer;transition:filter .15s ease;}
   .bubble:hover{filter:brightness(1.12);}
 
@@ -154,8 +147,8 @@
   .pn-nombre{font-family:Inter;font-weight:600;font-size:15px;}
   .pn-nota{font-size:13.5px;color:var(--paper-dim);line-height:1.4;margin-top:2px;}
   .badge{display:inline-flex;align-items:center;gap:4px;font-family:Inter;font-size:11.5px;font-weight:600;letter-spacing:0.3px;padding:2px 8px 2px 6px;border-radius:99px;margin-left:6px;vertical-align:middle;white-space:nowrap;}
-  .badge-gptw{background:rgba(143,175,94,0.16);color:#B7D68A;border:1px solid rgba(143,175,94,0.4);}
-  .badge-topofmind{background:rgba(196,135,74,0.16);color:#E3B27C;border:1px solid rgba(196,135,74,0.4);}
+  .badge-gptw{background:rgba(143,175,94,0.16);color:#4F7A2A;border:1px solid rgba(143,175,94,0.4);}
+  .badge-topofmind{background:rgba(196,135,74,0.16);color:#8E5420;border:1px solid rgba(196,135,74,0.4);}
 
   #personas-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 16px 30px;}
   .pc-card{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:border-color .15s ease,transform .15s ease;}
@@ -185,6 +178,8 @@
   .legend-item{display:flex;align-items:center;gap:7px;line-height:1.25;}
   .legend-sw{width:11px;height:11px;border-radius:3px;flex-shrink:0;}
   .legend-sw.round{border-radius:50%;}
+  .legend-ico{width:12px;height:12px;flex-shrink:0;display:inline-flex;}
+  .legend-ico .ico{width:12px;height:12px;}
   .legend-sw.indep{opacity:0.55;outline:1px dashed var(--paper);outline-offset:-1px;}
   .legend-sep{height:1px;background:var(--line);margin:4px 0;}
   .chip-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0;}
@@ -219,7 +214,7 @@
   .mk-split-legend{display:flex;justify-content:space-between;font-size:13px;color:var(--paper-dim);margin-bottom:12px;gap:8px;}
   .mk-row{font-size:14.5px;line-height:1.5;margin-top:6px;}
   .mk-row b{color:var(--paper-dim);font-weight:600;}
-  .mk-warn{font-size:13.5px;color:#E3B27C;margin-top:8px;}
+  .mk-warn{font-size:13.5px;color:#8E5420;margin-top:8px;}
   .mk-scale-tag{display:inline-block;font-size:12.5px;font-family:Inter;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--paper-dim);margin-bottom:8px;}
   .mg-card.flash{border-color:var(--accent);transition:border-color .2s;}
 
@@ -297,22 +292,22 @@
 
   /* --- Alertas: empresas en problemas (se ven en gris, quedan como registro) --- */
   #alertas-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 16px 30px;}
-  .sit-tag{display:inline-block;font-family:Inter;font-size:11.5px;padding:1px 7px;border-radius:99px;border:1px solid rgba(160,164,170,0.55);color:#C9CCD1;background:rgba(120,124,130,0.18);white-space:nowrap;vertical-align:middle;margin-left:6px;}
-  .al-card{background:rgba(120,124,130,0.10);border:1px solid rgba(160,164,170,0.30);border-radius:10px;padding:11px 14px;margin-bottom:10px;filter:grayscale(1);}
+  .sit-tag{display:inline-block;font-family:Inter;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid rgba(90,94,100,0.35);color:#44484E;background:#E4E2DE;white-space:nowrap;vertical-align:middle;margin-left:6px;}
+  .al-card{background:#F1EFEC;border:1px solid rgba(35,32,28,0.10);border-radius:12px;padding:12px 16px;margin-bottom:10px;}
   .al-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin-bottom:6px;}
-  .al-nombre{font-weight:600;font-size:15px;color:#D5D7DB;}
+  .al-nombre{font-weight:700;font-size:16px;color:var(--paper);}
   .al-nombre.link{cursor:pointer;text-decoration:underline;text-underline-offset:2px;}
   .al-sub{font-size:12.5px;color:var(--slate);}
-  .al-ev{border-left:2px solid rgba(160,164,170,0.45);padding:2px 0 6px 10px;margin:4px 0 0 2px;}
+  .al-ev{border-left:2px solid rgba(107,111,117,0.45);padding:2px 0 6px 10px;margin:4px 0 0 2px;}
   .al-ev-top{font-size:12.5px;color:var(--paper-dim);font-family:Inter;}
-  .al-ev-tit{font-size:14px;color:#D5D7DB;margin:1px 0 2px;}
+  .al-ev-tit{font-size:14.5px;font-weight:600;color:var(--paper);margin:2px 0 2px;line-height:1.35;}
   .al-ev-det{font-size:13px;color:var(--paper-dim);line-height:1.45;}
   .empresa.en-problemas .empresa-nombre{color:#A9ADB3;}
 
   /* --- Personas (directorio para ternas) --- */
   #controls-personas{flex:0 0 auto;padding:10px 12px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
-  #controls-personas input[type=text],#controls-personas select{background:var(--ink-2);border:1px solid var(--line);border-radius:99px;padding:6px 11px;color:var(--paper);font-size:13.5px;outline:none;max-width:100%;}
-  #controls-personas input[type=text]{width:170px;}
+  #controls-personas input[type=search],#controls-personas select{background:var(--ink-2);border:1px solid var(--line);border-radius:99px;padding:6px 11px;color:var(--paper);font-size:13.5px;outline:none;max-width:100%;}
+  #controls-personas input[type=search]{width:min(420px,100%);flex:1 1 auto;max-width:420px;}
   #controls-personas select{max-width:230px;text-overflow:ellipsis;}
   #controls-personas select:focus,#controls-personas input:focus{border-color:var(--teal);}
   #controls-personas label{font-size:13.5px;color:var(--paper-dim);display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;}
@@ -321,8 +316,8 @@
   .pp-card{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;}
   .pp-name{font-family:Inter;font-weight:600;font-size:16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
   .pp-tag{font-family:Inter;font-size:11.5px;font-weight:500;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--paper-dim);}
-  .pp-tag.fam{color:#E3B27C;border-color:rgba(196,135,74,0.4);}
-  .pp-tag.dead{color:#F08C84;border-color:rgba(192,82,79,0.5);}
+  .pp-tag.fam{color:#8E5420;border-color:rgba(196,135,74,0.4);}
+  .pp-tag.dead{color:#A23B33;border-color:rgba(192,82,79,0.5);}
   .pp-pos{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;}
   .pp-cargo{font-size:14px;font-weight:600;}
   .pp-cargo .pp-nivel{font-family:Inter;font-size:11.5px;font-weight:500;color:var(--teal);margin-left:6px;letter-spacing:0.6px;}
@@ -399,7 +394,64 @@
   .fd-what{font-size:14px;line-height:1.35;margin-top:2px;}
   .fd-empty{font-size:13.5px;color:var(--paper-dim);line-height:1.45;padding:4px 0 6px;}
   #view-grupos.focused #feed{display:none;}
+  /* el buscador de arriba ya encuentra grupos, empresas y personas: el segundo cuadro "Buscar…" sobraba */
+  #view-grupos #searchWrap{display:none;}
+  /* fila de chips: un degradé avisa que hay más opciones deslizando */
+  .chipRow.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent);}
+  .mg-caveat + .rs-stat-grid{margin-top:10px;}
   #view-grupos:not(.focused) #legend-svg-grupos{display:none!important;}
+  /* --- Estructura de un grupo o empresa (organigrama por niveles) --- */
+  .est{display:flex;flex-direction:column;gap:0;}
+  .est-tier{position:relative;background:#FFFFFF;border:1px solid rgba(35,32,28,0.08);border-radius:14px;padding:12px 14px;box-shadow:0 2px 10px rgba(60,40,20,0.04);}
+  .est-tier + .est-tier, .est-detail + .est-tier{margin-top:22px;}
+  .est-tier + .est-tier::before, .est-detail + .est-tier::before{content:'';position:absolute;left:50%;top:-23px;height:22px;border-left:2px solid rgba(35,32,28,0.16);}
+  .est-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin-bottom:10px;}
+  .est-label{font-weight:700;font-size:15px;}
+  .est-count{font-size:12px;font-weight:600;color:var(--paper-dim);background:rgba(35,32,28,0.06);border-radius:99px;padding:1px 8px;}
+  .est-help{font-size:12.5px;color:var(--slate);flex-basis:100%;}
+  .est-row{display:flex;flex-wrap:wrap;gap:8px;}
+  .est-node{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:inherit;color:var(--paper);background:#FAF8F4;border:1px solid rgba(35,32,28,0.10);border-radius:12px;padding:8px 11px;cursor:pointer;min-width:0;max-width:100%;transition:border-color .15s ease,background .15s ease;}
+  .est-node:hover{border-color:var(--accent);background:#FFFFFF;}
+  .est-node.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(194,85,45,0.15);background:#FFFFFF;}
+  .est-node.fam{background:#FBF3E8;}
+  .est-n{font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px;}
+  .est-c{font-size:12.5px;color:var(--paper-dim);line-height:1.3;}
+  .est-w{font-size:11.5px;color:var(--teal);font-weight:600;}
+  .est-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;background:#B9B3AA;}
+  .est-dot.fr-ok{background:#5E8F2E;} .est-dot.fr-old{background:#D19A2A;} .est-dot.fr-stale{background:#C0524F;}
+  .est-sup{margin-top:10px;font-size:13px;color:var(--paper-dim);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;}
+  .est-sup-t{font-weight:600;}
+  .est-sup-n{background:none;border:none;padding:0;font:inherit;font-size:13px;color:var(--paper);text-decoration:underline;text-decoration-color:rgba(35,32,28,0.25);text-underline-offset:2px;cursor:pointer;}
+  .est-sup-n.on{color:var(--accent);}
+  .est-areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;}
+  .est-area{background:#FAF8F4;border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:6px;}
+  .est-area .est-node{background:#FFFFFF;}
+  .est-area-t{font-size:12px;font-weight:700;color:var(--paper-dim);letter-spacing:0.2px;}
+  .est-gap{font-size:12.5px;color:var(--slate);margin-top:10px;line-height:1.45;}
+  .est-detail{margin-top:10px;position:relative;}
+  .est-detail .pp-card{border-color:var(--accent);margin-bottom:0;}
+  .est-close{position:absolute;right:8px;top:8px;z-index:1;}
+  .est-cruce{font-size:13.5px;line-height:1.45;padding:4px 0;border-top:1px solid rgba(35,32,28,0.06);}
+  .est-cruce:first-of-type{border-top:none;}
+  .est-past{margin-top:14px;font-size:13.5px;}
+  .est-past summary{cursor:pointer;color:var(--paper-dim);margin-bottom:8px;}
+  .est-legend{font-size:12px;color:var(--slate);margin-top:14px;line-height:1.5;}
+  .est-empty + .est-tier{margin-top:12px;}
+  .est-empty{font-size:14px;color:var(--paper-dim);line-height:1.5;background:#FAF8F4;border-radius:12px;padding:12px 14px;}
+  .est-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+  .est-chips .chip{font-size:12.5px;padding:5px 10px;}
+  /* Personas: una tarjeta por grupo */
+  .pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:4px;}
+  .pg-card{display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:var(--paper);background:#FFFFFF;border:1px solid rgba(35,32,28,0.08);border-radius:16px;padding:14px 16px;cursor:pointer;box-shadow:0 2px 10px rgba(60,40,20,0.05);transition:transform .15s ease,border-color .15s ease;}
+  .pg-card:hover{transform:translateY(-2px);border-color:var(--accent);}
+  .pg-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .pg-top .sit-tag{margin-left:0;}
+  .pg-name{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:18px;}
+  .pg-meta{font-size:13px;color:var(--paper-dim);}
+  .pg-tiers{display:flex;flex-wrap:wrap;gap:5px;}
+  .pg-tier{font-size:12px;font-weight:600;background:rgba(47,122,114,0.10);color:#24605A;border-radius:99px;padding:2px 8px;}
+  .pg-tier.off{background:rgba(35,32,28,0.05);color:#A39C93;font-weight:500;}
+  .pg-lider{font-size:13px;color:var(--paper-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   /* pestañas internas de la ficha */
   #p-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:6px -4px 16px;padding:0 4px;border-bottom:1px solid rgba(35,32,28,0.08);}
   #p-tabs::-webkit-scrollbar{display:none;}
@@ -422,7 +474,7 @@
     #gsWrap{flex:1 1 100%;order:5;}
     #view-grupos:not(.focused) #stage .zoom-ctrl{bottom:74px;}
     #view-grupos.focused #stage .legend{display:none!important;}
-    #view-grupos #searchWrap{display:none;}
+    #view-grupos #searchWrap{display:none;}  /* (también oculto en pantalla ancha, ver abajo) */
   }
 </style>
 </head>
@@ -509,24 +561,13 @@
   <!-- TAB 4: personas clave / liderazgo -->
   <div id="view-personas" class="view" role="tabpanel" aria-labelledby="tab-personas">
     <div id="controls-personas">
-      <input id="pp-q" type="text" placeholder="Nombre o cargo…" aria-label="Buscar persona o cargo">
-      <select id="pp-nivel" aria-label="Nivel del cargo"></select>
-      <select id="pp-rubro" aria-label="Rubro"></select>
-      <select id="pp-empresa" aria-label="Empresa o grupo"></select>
-      <select id="pp-verif" aria-label="Verificación del dato">
-        <option value="">Cualquier verificación</option>
-        <option value="ok">Verificado hace menos de 6 meses</option>
-        <option value="viejo">Verificado hace 6 meses o más</option>
-        <option value="none">Sin verificar</option>
-      </select>
-      <label><input id="pp-actual" type="checkbox" checked> Solo cargos actuales</label>
-      <label><input id="pp-nofam" type="checkbox"> Sin familia propietaria</label>
-      <button id="pp-csv" type="button" title="Descargar la lista filtrada para Excel">⇩ CSV</button>
+      <input id="pp-q" type="search" placeholder="Buscar una persona o un cargo…" aria-label="Buscar persona o cargo" autocomplete="off">
+      <button id="pp-csv" type="button" title="Descargar para Excel (todas las personas, o lo que buscaste)">⇩ CSV</button>
     </div>
     <div id="personas-scroll"></div>
   </div>
 
-  <div class="note" id="footNote">Tocá una burbuja para entrar al grupo · tamaño = cantidad de empresas mapeadas · en gris: empresas con problemas (quiebra, impago, intervención)</div>
+  <div class="note" id="footNote">Tocá una burbuja para entrar al grupo · tamaño = cantidad de empresas mapeadas · adentro de cada grupo, en gris: empresas con problemas (impago, baja de calificación)</div>
 </div>
 
 <div id="overlay"></div>
@@ -601,7 +642,7 @@ function iconSvg(kind, cls='ico'){
 /* Dibuja el ícono de distinción dentro de un SVG de D3 (centrado en x,y). */
 function appendBadgeIcon(sel, kind, x, y, size){
   if(!ICON_PATHS[kind]) return;
-  const color = kind==='gptw' ? '#B7D68A' : '#E3B27C';
+  const color = kind==='gptw' ? '#5E8F2E' : '#B9772E';
   const g = sel.append('g').attr('transform', `translate(${x - size/2},${y - size/2}) scale(${size/24})`).attr('aria-hidden','true').style('pointer-events','none');
   g.append('circle').attr('cx',12).attr('cy',12).attr('r',14).attr('fill','#FFFFFF').attr('opacity',0.9);
   const path = g.append('path').attr('d', ICON_PATHS[kind]);
@@ -647,6 +688,7 @@ function renderLegend(svgId, title, items){
     const c = !el.classList.contains('collapsed');
     el.classList.toggle('collapsed', c); el.dataset.collapsed = c ? '1' : '0';
     btn.textContent = c ? 'Ver' : 'Ocultar'; btn.setAttribute('aria-expanded', c ? 'false' : 'true');
+    if(svgId==='svg-grupos' && focusGroup) renderGrupos();   // el círculo se reacomoda al espacio libre
   });
   head.append(ttl, btn); el.appendChild(head);
   const list = document.createElement('div'); list.className = 'legend-items';
@@ -654,7 +696,8 @@ function renderLegend(svgId, title, items){
     if(it.kind==='sep'){ const s = document.createElement('div'); s.className='legend-sep'; list.appendChild(s); return; }
     const row = document.createElement('div'); row.className = 'legend-item';
     const sw = document.createElement('span'); sw.className = 'legend-sw' + (it.kind==='round' ? ' round' : '') + (it.kind==='indep' ? ' round indep' : '');
-    sw.style.background = it.color;
+    if(it.icon){ sw.className = 'legend-ico'; sw.style.color = it.icon==='gptw' ? '#5E8F2E' : '#B9772E'; sw.innerHTML = iconSvg(it.icon); }   // ícono fijo del propio código, no datos
+    else sw.style.background = it.color;
     const lb = document.createElement('span'); lb.textContent = it.label;
     row.append(sw, lb); list.appendChild(row);
   });
@@ -721,6 +764,28 @@ function colorFor(rubro){
   return i.color || zoneColors[i.zona] || SIN_CLASIFICAR_COLOR;
 }
 
+/* Color de cada rubro principal en el mapa de grupos. Sale de la tabla de
+   rubros, pero si dos rubros quedan con tonos casi iguales (p. ej. dos verdes)
+   el segundo toma otro color libre, para que se distingan a simple vista. */
+let mainRubroColor = new Map();
+const MAIN_SPARE = ["#D07A9B","#4F6D8F","#8C6D4F","#E0A030","#7A4E8C","#2F8F6F","#A3A3A3"];
+function colorDist(a, b){
+  const p = x=> [1,3,5].map(i=> parseInt(String(x).slice(i,i+2),16));
+  const [r1,g1,b1] = p(a), [r2,g2,b2] = p(b);
+  return Math.hypot(r1-r2, g1-g2, b1-b2);
+}
+function buildMainRubroColors(rubros){
+  mainRubroColor = new Map();
+  const used = [];
+  const free = c=> /^#[0-9a-f]{6}$/i.test(c) && used.every(u=> colorDist(u, c) >= 30);
+  rubros.forEach(r=>{
+    let c = colorFor(r);
+    if(!free(c)) c = MAIN_SPARE.find(free) || c;
+    used.push(c); mainRubroColor.set(r, c);
+  });
+}
+function groupRubroColor(r){ return mainRubroColor.get(r) || colorFor(r); }
+
 /* color estable por grupo (para la vista de Competencia) — se construye en boot() */
 // 20 tonos: alcanza para los 18 grupos actuales sin que dos grupos compartan color
 // (antes eran 14 y los grupos 15-18 repetían el color de los primeros).
@@ -766,6 +831,7 @@ function selectTab(t, focus){
   // en celular, la pestaña elegida se desliza a la vista
   t.scrollIntoView({block:'nearest', inline:'nearest', behavior:'smooth'});
   if(data.length) renderActive();
+  requestAnimationFrame(updateChipOverflow);
 }
 const TAB_NAMES = tabs.map(t=>t.dataset.tab);
 function switchTab(name){
@@ -861,16 +927,40 @@ function renderFocus(width, height){
 
   const leaves = allLeavesFull.filter(l=> l.grupo===g);
   document.getElementById('counter').textContent = g.grupo + ' · ' + leaves.length + ' empresas';
-  // con el detalle abierto a la derecha (pantalla ancha), el círculo se corre a la izquierda
-  const panelW = (window.innerWidth >= 1000) ? Math.min(420, window.innerWidth*0.92) : 0;
-  const legendW = (width - panelW >= 760) ? 250 : 0;   // la leyenda va abajo a la izquierda
-  const areaW = Math.max(240, width - panelW - legendW);
-  const R = Math.max(80, Math.min(areaW, height - 70) / 2 - 16);
-  const cx = legendW + areaW/2, cy = 40 + (height - 40)/2;
+  // Leyenda: un renglón por color. Varios rubros comparten el color de su
+  // zona de mercado (p. ej. Alimentos y Bebidas), así que se agrupan en vez
+  // de repetir el mismo punto varias veces. El color sale del rubro original
+  // de cada empresa (el nombre unificado no siempre está en la tabla).
+  const byColor = new Map();
+  leaves.filter(l=> !l.situacion).forEach(l=>{
+    const c = colorFor(l.rubro);
+    if(!byColor.has(c)) byColor.set(c, new Set());
+    byColor.get(c).add(l.canon || l.rubro);
+  });
+  const legendItems = [...byColor.entries()].map(([c, set])=>{
+    const names = [...set];
+    return { label: names.length > 3 ? names.slice(0,3).join(', ') + ' y ' + (names.length-3) + ' más' : names.join(', '), color:c, kind:'round' };
+  });
+  const extras = [];
+  if(leaves.some(l=>l.situacion)) extras.push({label:'Gris = empresa con alertas', color:SIT_GRAY, kind:'round'});
+  if(leaves.some(l=>l.badge==='gptw')) extras.push({label:'Great Place to Work', icon:'gptw'});
+  if(leaves.some(l=>l.badge==='topofmind')) extras.push({label:'Top of Mind', icon:'topofmind'});
+  renderLegend('svg-grupos', 'Color = rubro de cada empresa', legendItems.concat(extras.length ? [{kind:'sep'}, ...extras] : []));
 
-  const rubros = [...new Set(leaves.map(l=>l.canon || l.rubro))];
-  renderLegend('svg-grupos', 'Color = rubro de cada empresa', rubros.slice(0,12).map(r=>({label:r, color:colorFor(r), kind:'round'}))
-    .concat(leaves.some(l=>l.situacion) ? [{kind:'sep'}, {label:'Gris = con alertas', color:SIT_GRAY, kind:'round'}] : []));
+  // Lugar para el círculo: sin taparse con la ficha (derecha), el botón
+  // "Todos los grupos" (arriba) ni la leyenda (abajo a la izquierda). Se
+  // prueba al lado de la leyenda y encima de ella, y se usa el más grande.
+  const panelW = (window.innerWidth >= 1000) ? Math.min(420, window.innerWidth*0.92) : 0;
+  const top = 64, availW = Math.max(200, width - panelW);
+  const lgEl = document.getElementById('legend-svg-grupos');
+  const lgW = (lgEl && !lgEl.hidden) ? lgEl.offsetWidth + 20 : 0;
+  const lgH = (lgEl && !lgEl.hidden) ? lgEl.offsetHeight + 20 : 0;
+  const rSide  = Math.min(availW - lgW, height - top) / 2 - 12;
+  const rAbove = Math.min(availW, height - top - lgH) / 2 - 12;
+  let R, cx, cy;
+  if(rSide >= rAbove){ R = rSide; cx = lgW + (availW - lgW)/2; cy = top + (height - top)/2; }
+  else { R = rAbove; cx = availW/2; cy = top + (height - top - lgH)/2; }
+  R = Math.max(80, R);
 
   const root = d3.pack().size([2*R, 2*R]).padding(6)(d3.hierarchy({children: leaves}).sum(()=>1));
   gFocus.attr("transform", `translate(${cx - R},${cy - R})`).style("display", null);
@@ -886,17 +976,39 @@ function renderFocus(width, height){
     .attr("opacity", d=> d.data.situacion ? 0.55 : 0.92)
     .transition().duration(350).attr("r", d=>d.r);
   const fs = d=> Math.max(10, Math.min(15, d.r*0.26));
-  const fit = d=>{
-    const maxC = Math.floor(d.r*1.85 / (fs(d)*0.55));
-    const n = d.data.name;
-    return n.length>maxC ? n.slice(0, Math.max(3,maxC-1))+'…' : n;
-  };
-  nodes.filter(d=>d.r>16).append("text").attr("class","co-label").attr("dy", d=> d.r>34 ? -2 : 4)
-    .style("font-size", d=>fs(d)+"px").text(fit);
-  nodes.filter(d=>d.r>34).append("text").attr("class","co-sub").attr("dy", 14)
+  // nombre corto (sin lo que va entre paréntesis) en 1 o 2 renglones
+  const shortName = n=> { const c = n.replace(/\s*\(.*$/,'').trim(); return c.length >= 3 ? c : n; };
+  const coLines = d=> wrapLines(shortName(d.data.name), Math.floor(d.r*1.7 / (fs(d)*0.56)));
+  const labels = nodes.filter(d=>d.r>16).append("text").attr("class","co-label")
+    .attr("transform", d=> d.r>34 ? 'translate(0,-5)' : null).attr("dy","0.35em")
+    .style("font-size", d=>fs(d)+"px");
+  setLines(labels, coLines, d=> fs(d)*1.1);
+  nodes.filter(d=>d.r>34).append("text").attr("class","co-sub").attr("dy", d=> -5 + (coLines(d).length-1)*fs(d)*0.55 + fs(d)*0.9 + 5)
     .style("font-size","11px").text(d=>{ const r = d.data.canon || d.data.rubro; const k = Math.floor(d.r*1.8/6); return r.length>k ? r.slice(0,k-1)+'…' : r; });
   nodes.filter(d=>d.data.badge && d.r>20).each(function(d){ appendBadgeIcon(d3.select(this), d.data.badge, d.r*0.62, -d.r*0.62, 14); });
   return true;
+}
+
+/* Parte un nombre en hasta 2 renglones que entren en maxC caracteres cada
+   uno (corta por palabras; solo recorta con "…" si ni así entra). */
+function wrapLines(name, maxC){
+  maxC = Math.max(4, maxC);
+  if(name.length <= maxC) return [name];
+  const words = name.split(/\s+/);
+  let first = '';
+  while(words.length && (first ? first + ' ' + words[0] : words[0]).length <= maxC){ first = first ? first + ' ' + words.shift() : words.shift(); }
+  if(!first){ first = words[0].slice(0, maxC-1) + '…'; words.shift(); }
+  let second = words.join(' ');
+  if(second.length > maxC) second = second.slice(0, maxC-1).replace(/[\s/(·—-]+$/,'') + '…';
+  return second ? [first, second] : [first];
+}
+function setLines(textSel, linesFn, lineH){
+  textSel.each(function(d){
+    const t = d3.select(this); t.selectAll('tspan').remove(); t.text(null);
+    const lines = linesFn(d);
+    const lh = lineH(d);
+    lines.forEach((ln,i)=> t.append('tspan').attr('x',0).attr('dy', i===0 ? (-(lines.length-1)*lh/2) + 'px' : lh + 'px').text(ln));
+  });
 }
 
 /* ---- Lo último: actividad reciente arriba del mapa ---------------------- */
@@ -973,7 +1085,7 @@ function renderGrupos(){
 
   // Leyenda: qué significa cada color (rubro principal del grupo)
   const rubrosVisibles = [...new Set(filtered.map(d=>d.rubro))];
-  renderLegend('svg-grupos', 'Color = rubro principal', rubrosVisibles.map(r=>({label:r, color:colorFor(r), kind:'round'}))
+  renderLegend('svg-grupos', 'Color = rubro principal', rubrosVisibles.map(r=>({label:r, color:groupRubroColor(r), kind:'round'}))
     .concat(filtered.length ? [{kind:'sep'}, {label:'Tamaño = empresas mapeadas', color:'transparent'}] : []));
 
   gruposEmpty.attr("x", width/2).attr("y", height/2)
@@ -985,7 +1097,7 @@ function renderGrupos(){
   const maxN = d3.max(data,d=>d.empresas.length) || 1;
   const areaUnits = d3.sum(data, d=> d.empresas.length/maxN) || 1;
   const feedW = (width >= 900) ? 330 : 0;
-  const fitR = Math.sqrt((width-feedW)*height*0.42 / (Math.PI*areaUnits));
+  const fitR = Math.sqrt((width-feedW-(width < 600 ? 46 : 0))*(height-(width < 600 ? 64 : 0))*0.42 / (Math.PI*areaUnits));
   const rScale = d3.scaleSqrt().domain([0, maxN]).range([10, Math.min(Math.min(width,height)*0.17, fitR)]);
   const nodes = filtered.map(d=>{
     const prev = grupoPos.get(d.grupo);
@@ -1013,21 +1125,28 @@ function renderGrupos(){
   node.on("click",(event,d)=>openPanel(d));
   makeKeyboardable(node, d=> d.grupo + ', ' + d.rubro + ', ' + d.empresas.length + ' empresas mapeadas. Entrar al grupo', d=>openPanel(d));
   node.select("title").text(d=> d.grupo + ' · ' + d.rubro + ' · ' + d.empresas.length + ' empresas' + (d.situacion ? ' · ' + SITUACION_LABEL[d.situacion] : ''));
-  node.select("circle").attr("r", d=>d.r).attr("fill", d=> d.situacion ? SIT_GRAY : colorFor(d.rubro));
-  // nombre ajustado al ancho de la burbuja (sin "Grupo " y recortado si no entra)
-  const fitName = d=>{
-    const fs = Math.max(9, Math.min(15, d.r*0.23));
-    const maxC = Math.floor(d.r*1.8 / (fs*0.52));
-    const name = d.grupo.replace(/^Grupo /,'');
-    return name.length>maxC ? name.slice(0, Math.max(3,maxC-1))+'…' : name;
+  node.select("circle").attr("r", d=>d.r).attr("fill", d=> d.situacion ? SIT_GRAY : groupRubroColor(d.rubro));
+  // nombre en 1 o 2 renglones, sin "Grupo " (antes se cortaba con "…")
+  // la letra se achica un poco (hasta 8 px) si la palabra más larga no entra en la burbuja
+  const nameFs = d=>{
+    const base = Math.max(10, Math.min(16, d.r*0.22));
+    const longest = Math.max(...d.grupo.replace(/^Grupo /,'').split(/\s+/).map(w=>w.length));
+    return Math.max(8, Math.min(base, d.r*1.7 / (longest*0.56)));
+  };
+  const nameLines = d=>{
+    if(d.r <= 18) return [];
+    const maxC = Math.floor(d.r*1.7 / (nameFs(d)*0.56));
+    return wrapLines(d.grupo.replace(/^Grupo /,''), maxC);
   };
   node.select(".bubble-label")
-    .attr("dy", d=> d.r > 30 ? -2 : 3)
-    .style("font-size", d=> Math.max(9, Math.min(15, d.r*0.23))+"px")
-    .text(d=> d.r > 18 ? fitName(d) : "");
+    .attr("transform", d=> d.r > 30 ? 'translate(0,-6)' : 'translate(0,0)')
+    .attr("dy", "0.35em")
+    .style("font-size", d=> nameFs(d)+"px");
+  setLines(node.select(".bubble-label"), nameLines, d=> nameFs(d)*1.1);
   node.select(".bubble-sub")
-    .style("font-size", d=> Math.max(8, d.r*0.12)+"px")
-    .text(d=> d.r > 30 ? d.empresas.length + " empresas" : "");
+    .attr("dy", d=> -6 + (nameLines(d).length-1)*nameFs(d)*0.55 + nameFs(d)*0.9 + 5)
+    .style("font-size", d=> Math.max(10, Math.min(12, d.r*0.13))+"px")
+    .text(d=> d.r > 30 ? d.empresas.length + (d.empresas.length===1 ? " empresa" : " empresas") : "");
 
   if(simulation) simulation.stop();
   if(!nodes.length) return;
@@ -1035,13 +1154,14 @@ function renderGrupos(){
   const feedBox = document.getElementById('feed');
   const leftPad = (width >= 900 && feedBox && !feedBox.hidden && feedBox.classList.contains('open')) ? feedBox.offsetWidth + 28 : 0;
   const bottomPad = (width < 600) ? 64 : 0;   // en celular, la barra de "Lo último" va abajo
+  const rightPad = (width < 600) ? 46 : 0;    // en celular, que los botones + / − no tapen burbujas
   simulation = d3.forceSimulation(nodes)
     .force("charge", d3.forceManyBody().strength(6))
-    .force("center", d3.forceCenter(leftPad + (width-leftPad)/2, (height-bottomPad)/2))
+    .force("center", d3.forceCenter(leftPad + (width-leftPad-rightPad)/2, (height-bottomPad)/2))
     .force("collide", d3.forceCollide().radius(d=>d.r+4).iterations(2))
     .on("tick", ()=>{
       // mantiene cada burbuja dentro del área visible
-      nodes.forEach(d=>{ d.x = Math.max(leftPad + d.r, Math.min(width-d.r, d.x)); d.y = Math.max(d.r, Math.min(height-bottomPad-d.r, d.y)); });
+      nodes.forEach(d=>{ d.x = Math.max(leftPad + d.r + 3, Math.min(width-rightPad-d.r-3, d.x)); d.y = Math.max(d.r + 3, Math.min(height-bottomPad-d.r-3, d.y)); });
       node.attr("transform", d=>`translate(${d.x},${d.y})`);
       nodes.forEach(d=>grupoPos.set(d.grupo, {x:d.x, y:d.y}));
     });
@@ -1244,17 +1364,19 @@ function renderCompetencia(){
   }
   renderLegend('svg-comp', 'Color = grupo', legendItems);
 
-  const cx = width/2, cy = height/2;
+  // si sobra ancho, la rueda se corre a la derecha para no quedar debajo de la leyenda
+  const cx = width/2 + Math.min(125, Math.max(0, (width - Math.min(width, height))/2 - 20)), cy = height/2;
   const n = entries.length;
   // Etiquetas RADIALES (cada nombre sale hacia afuera, como los rayos de una
   // rueda). Así nunca se pisan entre sí, aunque haya 17 empresas en un rubro.
   // Se reserva el espacio exterior según el tamaño de pantalla.
   const minSide = Math.min(width, height);
-  const labelMargin = Math.max(70, Math.min(140, minSide*0.27));
+  const labelMargin = Math.max(80, Math.min(165, minSide*0.3));
   const orbit = Math.max(48, minSide/2 - labelMargin);
   const r = Math.max(9, Math.min(22, (2*Math.PI*orbit/Math.max(n,1))*0.32));
   const labelSize = minSide < 420 ? 10 : 11;
-  const maxChars = Math.max(10, Math.floor((labelMargin - 12) / (labelSize*0.56)));
+  // el texto tiene que entrar en el margen (antes se salía por arriba y por abajo)
+  const maxChars = Math.max(8, Math.floor((labelMargin - r - 16) / (labelSize*0.6)));
   const g = gCompZoom;
 
   g.append("circle").attr("class","orbit-ring").attr("cx",cx).attr("cy",cy).attr("r",orbit);
@@ -1302,7 +1424,7 @@ function renderCompetencia(){
       .text(trunc(leaf.name, maxChars));
     lab.append("text").attr("class","orbit-sub").attr("x", off).attr("y", labelSize)
       .style("text-anchor", anchor).style("font-size", (labelSize-2)+"px")
-      .text(trunc(grupoTxt, maxChars+4));
+      .text(trunc(grupoTxt, maxChars+3));
   });
 }
 
@@ -1470,9 +1592,201 @@ function renderResumenCalidad(el, quick){
 
 
 /* =========================================================================
-   TAB 4 — Personas (directorio para armar ternas)
-   Fuente: vista v_people_positions de Supabase (una fila por persona-cargo).
-   Nada se completa a mano: si un dato no está en la base, no se muestra.
+   ESTRUCTURA de un grupo o empresa (pestaña "Estructura" de cada ficha):
+   en vez de una lista larga de personas, un organigrama simple por niveles
+   — Dueños → Directorio → Conducción → Áreas — con las áreas deducidas del
+   nombre del cargo, los cruces con otras empresas y las áreas que todavía
+   no tienen a nadie cargado (lo que falta averiguar).
+   ========================================================================= */
+const AREAS = [
+  {key:'rrhh',  label:'Personas (RRHH)',            re:/recursos humanos|\brrhh\b|talento|capital humano|gestion de personas|desarrollo humano|cultura/},
+  {key:'tec',   label:'Tecnología',                  re:/\bti\b|tecnolog|sistemas|informacion|digital|datos|innovacion|\bcio\b|\bcto\b/},
+  {key:'ctrl',  label:'Control, riesgos y legal',    re:/auditor|cumplimiento|control|riesgo|legal|juridic|compliance|prevencion|seguridad/},
+  {key:'fin',   label:'Finanzas y administración',   re:/finanz|contab|administra|tesorer|\bcfo\b|inversion|fiduciari/},
+  {key:'com',   label:'Comercial y clientes',        re:/comercial|venta|negocio|banca|cliente|marketing|marca|producto|exporta/},
+  {key:'ops',   label:'Operaciones',                 re:/operacion|logistic|produccion|planta|industrial|compras|abastec|proceso|calidad|mantenimiento/},
+];
+const CONDUCCION_RE = /gerente general|director ejecutivo|directora ejecutiva|\bceo\b|presidente ejecutivo|country manager|director general/;
+function areaOf(cargo){
+  const t = normTxt(cargo);
+  const a = AREAS.find(x=> x.re.test(t));
+  return a ? a.key : 'otras';
+}
+function tierOf(p){
+  const n = p.cargo_nivel || 'otro', t = normTxt(p.cargo);
+  if(n==='accionista' || n==='fundador') return 'duenos';
+  if(n==='directorio') return 'directorio';
+  if(n==='c_level' || n==='representante_legal' || CONDUCCION_RE.test(t)) return 'conduccion';
+  if(n==='gerencia' || n==='jefatura') return 'areas';
+  return p.es_familia_propietaria ? 'duenos' : 'areas';
+}
+const TIERS = [
+  {key:'duenos',     label:'Dueños y fundadores', help:'Quién es dueño o fundó la empresa.'},
+  {key:'directorio', label:'Directorio',          help:'Quiénes votan las grandes decisiones.'},
+  {key:'conduccion', label:'Conducción',          help:'Quién maneja el día a día.'},
+  {key:'areas',      label:'Áreas',               help:'Gerencias y jefaturas por área.'},
+];
+// orden dentro del directorio: presidente, vice, titulares, suplentes
+function dirRank(p){
+  const t = normTxt(p.cargo);
+  if(/vicepresident/.test(t)) return 1;
+  if(/president/.test(t)) return 0;
+  if(/suplente/.test(t)) return 3;
+  return 2;
+}
+function shortCargo(p){
+  const c = p.cargo || (p.cargo_nivel==='accionista' ? 'Familia propietaria' : 'Cargo sin especificar');
+  if(p.cargo_nivel==='accionista'){
+    const m = c.match(/(\d+(?:[.,]\d+)?)\s*%/);
+    return m ? 'Accionista · ' + m[1] + '%' : c;
+  }
+  return c;
+}
+
+function estNode(p, opts, onPick){
+  const b = domEl('button','est-node' + (p.es_familia_propietaria ? ' fam' : ''));
+  b.type = 'button';
+  const f = freshness(p.verificado_at);
+  const dot = domEl('span','est-dot ' + f.cls); dot.title = f.txt; dot.setAttribute('aria-hidden','true');
+  const nm = domEl('span','est-n', p.nombre); nm.prepend(dot);
+  b.append(nm, domEl('span','est-c', shortCargo(p)));
+  if(opts.showEmpresa && p.empresa && p.empresa!==p.grupo) b.appendChild(domEl('span','est-w', p.empresa));
+  b.setAttribute('aria-label', p.nombre + ', ' + shortCargo(p) + '. ' + f.txt + '. Ver detalle');
+  b.addEventListener('click', ()=> onPick(p, b));
+  return b;
+}
+
+/* rows: cargos (de un grupo o una empresa). opts.showEmpresa: mostrar en qué empresa está cada uno. */
+function buildEstructura(rows, opts={}){
+  const wrap = domEl('div','est');
+  // Si nadie sigue en su cargo (p. ej. empresa intervenida), se muestra cómo
+  // estaba armada según los últimos datos, avisándolo arriba.
+  const soloPasados = !rows.some(p=>p.actual) && rows.length > 0;
+  const actuales = soloPasados ? rows : rows.filter(p=>p.actual);
+  const pasados = soloPasados ? [] : rows.filter(p=>!p.actual);
+  const detail = domEl('div','est-detail'); detail.hidden = true;
+  let picked = null;
+  const onPick = (p, btn)=>{
+    if(picked===btn){ detail.hidden = true; btn.classList.remove('on'); picked = null; return; }
+    if(picked) picked.classList.remove('on');
+    picked = btn; btn.classList.add('on');
+    const todos = peoplePositions.filter(x=>x.person_id===p.person_id);
+    detail.replaceChildren();
+    const close = domEl('button','fd-btn est-close','Cerrar ✕'); close.type='button';
+    close.addEventListener('click', ()=>{ detail.hidden = true; btn.classList.remove('on'); picked = null; btn.focus(); });
+    detail.append(close, personCard(p.person_id, todos, {compact:false}));
+    btn.closest('.est-tier').after(detail);
+    detail.hidden = false;
+  };
+
+  if(soloPasados) wrap.appendChild(domEl('div','est-empty','Estos cargos ya no están vigentes: así estaba armada según los últimos datos cargados.'));
+  if(!actuales.length){
+    wrap.appendChild(domEl('div','est-empty','Todavía no hay personas cargadas con cargo actual acá. Cuando se carguen, vas a ver su estructura: dueños, directorio, conducción y áreas.'));
+  }
+  TIERS.forEach(t=>{
+    let list = actuales.filter(p=> tierOf(p)===t.key);
+    if(!list.length) return;
+    const tier = domEl('section','est-tier');
+    const head = domEl('div','est-head');
+    head.append(domEl('span','est-label', t.label), domEl('span','est-count', String(new Set(list.map(p=>p.person_id)).size)), domEl('span','est-help', t.help));
+    tier.appendChild(head);
+    if(t.key==='areas'){
+      const byArea = new Map();
+      list.forEach(p=>{ const k = areaOf(p.cargo); if(!byArea.has(k)) byArea.set(k, []); byArea.get(k).push(p); });
+      const grid = domEl('div','est-areas');
+      [...AREAS.map(a=>a.key), 'otras'].forEach(k=>{
+        if(!byArea.has(k)) return;
+        const a = AREAS.find(x=>x.key===k);
+        const box = domEl('div','est-area');
+        box.appendChild(domEl('div','est-area-t', a ? a.label : 'Otras áreas'));
+        byArea.get(k).forEach(p=> box.appendChild(estNode(p, opts, onPick)));
+        grid.appendChild(box);
+      });
+      tier.appendChild(grid);
+      const faltan = AREAS.filter(a=> !byArea.has(a.key)).map(a=>a.label);
+      if(faltan.length) tier.appendChild(domEl('div','est-gap', 'Sin datos todavía: ' + faltan.join(' · ')));
+    } else {
+      if(t.key==='directorio') list = [...list].sort((a,b)=> dirRank(a)-dirRank(b));
+      const titulares = t.key==='directorio' ? list.filter(p=>dirRank(p)<3) : list;
+      const suplentes = t.key==='directorio' ? list.filter(p=>dirRank(p)===3) : [];
+      const row = domEl('div','est-row');
+      titulares.forEach(p=> row.appendChild(estNode(p, opts, onPick)));
+      tier.appendChild(row);
+      if(suplentes.length){
+        const s = domEl('div','est-sup');
+        s.appendChild(domEl('span','est-sup-t', 'Suplentes (' + suplentes.length + '):'));
+        suplentes.forEach(p=>{ const a = domEl('button','est-sup-n', p.nombre); a.type='button'; a.addEventListener('click', ()=> onPick(p, a)); s.appendChild(a); });
+        tier.appendChild(s);
+      }
+    }
+    wrap.appendChild(tier);
+  });
+  if(actuales.length && !actuales.some(p=> tierOf(p)==='areas')){
+    const t = domEl('section','est-tier');
+    t.append(h('div','est-head', domEl('span','est-label','Áreas'), domEl('span','est-help','Gerencias y jefaturas por área.')),
+      domEl('div','est-gap','Sin datos todavía de gerencias: ' + AREAS.map(a=>a.label).join(' · ')));
+    wrap.appendChild(t);
+  }
+
+  // cruces: personas que además tienen cargos en otras empresas o grupos
+  const ids = new Set(actuales.map(p=>p.person_id));
+  const cruces = [];
+  ids.forEach(id=>{
+    const aca = actuales.find(p=>p.person_id===id);
+    const otros = peoplePositions.filter(x=> x.person_id===id && x.actual && !rows.includes(x) && x.empresa !== aca.empresa);
+    if(otros.length) cruces.push([aca, otros]);
+  });
+  if(cruces.length){
+    const c = domEl('section','est-tier est-cruces');
+    c.appendChild(h('div','est-head', domEl('span','est-label','Cruces con otras empresas'), domEl('span','est-help','Personas que también tienen cargos afuera.')));
+    cruces.forEach(([p, otros])=>{
+      const r = domEl('div','est-cruce');
+      r.append(domEl('b', null, p.nombre), document.createTextNode(' también es ' + otros.map(o=> (o.cargo||'parte') + ' en ' + (o.empresa || o.grupo || 'otra organización')).join('; ')));
+      c.appendChild(r);
+    });
+    wrap.appendChild(c);
+  }
+  if(pasados.length){
+    const det = document.createElement('details'); det.className = 'est-past';
+    det.appendChild(domEl('summary', null, 'Cargos anteriores (' + pasados.length + ')'));
+    groupByPerson(pasados).forEach(([pid,pos])=> det.appendChild(personCard(pid, pos, {compact:true, hideRubro:true})));
+    wrap.appendChild(det);
+  }
+  wrap.appendChild(domEl('div','est-legend', 'Punto de color: verde = verificado hace poco · ámbar = conviene revisar · rojo = desactualizado · gris = sin verificar. Tocá una persona para ver su detalle y la fuente.'));
+  return wrap;
+}
+
+/* Sección "Estructura" de una ficha. Para un grupo con varias empresas,
+   chips para ver todo el grupo o una empresa en particular. */
+function appendEstructuraSection(container, rows, isGroup){
+  const nPeople = new Set(rows.map(p=>p.person_id)).size;   // incluye cargos anteriores (p. ej. empresas intervenidas)
+  container.appendChild(domEl('div','mg-section-title', 'Estructura (' + nPeople + ')'));
+  const holder = domEl('div');
+  const empresas = [...new Set(rows.map(p=> (p.empresa && p.empresa!==p.grupo) ? p.empresa : ''))];
+  if(isGroup && empresas.length > 1){
+    const chips = domEl('div','est-chips');
+    const opciones = [['*','Todo el grupo'], ...empresas.map(e=> [e, e || 'El grupo (holding)'])];
+    opciones.forEach(([v, label], i)=>{
+      const b = domEl('button','chip' + (i===0 ? ' active' : ''), label); b.type='button';
+      b.setAttribute('aria-pressed', i===0 ? 'true':'false');
+      b.addEventListener('click', ()=>{
+        activateChip(chips, b);
+        const sub = v==='*' ? rows : rows.filter(p=> ((p.empresa && p.empresa!==p.grupo) ? p.empresa : '')===v);
+        holder.replaceChildren(buildEstructura(sub, {showEmpresa: v==='*'}));
+      });
+      chips.appendChild(b);
+    });
+    container.appendChild(chips);
+  }
+  holder.appendChild(buildEstructura(rows, {showEmpresa: isGroup && empresas.length > 1}));
+  container.appendChild(holder);
+}
+
+/* =========================================================================
+   TAB Personas — puerta de entrada a la estructura de cada grupo.
+   Sin lista infinita: una tarjeta por grupo con cuánta gente hay en cada
+   nivel; al tocarla se abre su ficha en la pestaña Estructura. El buscador
+   encuentra a una persona puntual (los resultados aparecen solo al escribir).
    ========================================================================= */
 const NIVEL_LABEL = {
   c_level:'C-level', directorio:'Directorio', gerencia:'Gerencia', jefatura:'Jefatura',
@@ -1480,54 +1794,14 @@ const NIVEL_LABEL = {
 };
 const NIVEL_ORDER = ['c_level','directorio','gerencia','jefatura','fundador','representante_legal','accionista','otro'];
 const ppQ = document.getElementById('pp-q');
-const ppNivel = document.getElementById('pp-nivel');
-const ppRubro = document.getElementById('pp-rubro');
-const ppEmpresa = document.getElementById('pp-empresa');
-const ppVerif = document.getElementById('pp-verif');
-const ppActual = document.getElementById('pp-actual');
-const ppNoFam = document.getElementById('pp-nofam');
-[ppQ].forEach(x=>x.addEventListener('input', ()=>renderPersonas()));
-[ppNivel, ppRubro, ppEmpresa, ppVerif, ppActual, ppNoFam].forEach(x=>x.addEventListener('change', ()=>renderPersonas()));
-
-function fillPersonasFilters(){
-  const opt = (sel, value, text)=>{ const o=document.createElement('option'); o.value=value; o.textContent=text; sel.appendChild(o); return o; };
-  ppNivel.replaceChildren(); ppRubro.replaceChildren(); ppEmpresa.replaceChildren();
-  opt(ppNivel,'','Cualquier nivel');
-  const niveles = new Set(peoplePositions.map(p=>p.cargo_nivel).filter(Boolean));
-  NIVEL_ORDER.filter(n=>niveles.has(n)).forEach(n=>opt(ppNivel,n,NIVEL_LABEL[n]));
-  opt(ppRubro,'','Cualquier rubro');
-  [...new Set(peoplePositions.map(p=>p.rubro).filter(Boolean).map(canonOf))].sort((a,b)=>a.localeCompare(b,'es'))
-    .forEach(r=>opt(ppRubro,r,r));
-  opt(ppEmpresa,'','Cualquier empresa o grupo');
-  const og1 = document.createElement('optgroup'); og1.label='Grupos';
-  [...new Set(peoplePositions.map(p=>p.grupo).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'))
-    .forEach(g=>{ const o=document.createElement('option'); o.value='g:'+g; o.textContent=g; og1.appendChild(o); });
-  const og2 = document.createElement('optgroup'); og2.label='Empresas';
-  [...new Set(peoplePositions.map(p=>p.empresa).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'))
-    .forEach(e=>{ const o=document.createElement('option'); o.value='e:'+e; o.textContent=e; og2.appendChild(o); });
-  if(og1.children.length) ppEmpresa.appendChild(og1);
-  if(og2.children.length) ppEmpresa.appendChild(og2);
-}
+let ppTimer;
+ppQ.addEventListener('input', ()=>{ clearTimeout(ppTimer); ppTimer = setTimeout(renderPersonas, 150); });
+let panelInitialTab = null;   // pestaña de la ficha que se abre primero (p. ej. 'Estructura')
 
 function filteredPositions(){
   const q = normTxt(ppQ.value.trim());
-  const nivel = ppNivel.value, rubro = ppRubro.value, emp = ppEmpresa.value, verif = ppVerif.value;
-  return peoplePositions.filter(p=>{
-    if(ppActual.checked && !p.actual) return false;
-    if(ppNoFam.checked && p.es_familia_propietaria) return false;
-    if(nivel && p.cargo_nivel!==nivel) return false;
-    if(rubro && canonOf(p.rubro)!==rubro) return false;
-    if(emp){
-      if(emp.startsWith('g:') && p.grupo!==emp.slice(2)) return false;
-      if(emp.startsWith('e:') && p.empresa!==emp.slice(2)) return false;
-    }
-    if(verif && freshness(p.verificado_at).key!==verif) return false;
-    if(q){
-      const hay = normTxt([p.nombre,p.cargo,p.empresa,p.grupo,p.rubro,canonOf(p.rubro)].filter(Boolean).join(' '));
-      if(!hay.includes(q)) return false;
-    }
-    return true;
-  });
+  if(!q) return peoplePositions.filter(p=>p.actual);
+  return peoplePositions.filter(p=> normTxt([p.nombre,p.cargo,p.empresa,p.grupo,p.rubro,canonOf(p.rubro)].filter(Boolean).join(' ')).includes(q));
 }
 
 function positionRow(p, opts={}){
@@ -1538,7 +1812,7 @@ function positionRow(p, opts={}){
   row.appendChild(cargo);
   const where = domEl('div','pp-where');
   const leaf = p.empresa ? leafByName.get(p.empresa) : null;
-  const grp = p.grupo ? groupByName.get(p.grupo) : null;
+  const grp = p.grupo ? (groupByName.get(p.grupo) || dataAll.find(g=>g.grupo===p.grupo)) : null;
   if(p.empresa && p.empresa!==p.grupo){
     if(leaf){ const a=domEl('span','lnk',p.empresa); a.addEventListener('click',e=>{e.stopPropagation(); openLeafPanel(leaf);}); makeClickable(a, 'Abrir ficha de ' + p.empresa, ()=>openLeafPanel(leaf)); where.appendChild(a); }
     else where.appendChild(document.createTextNode(p.empresa));
@@ -1581,6 +1855,11 @@ function groupByPerson(rows){
   return [...m.entries()].sort((a,b)=> rank(a[1])-rank(b[1]) || a[1][0].nombre.localeCompare(b[1][0].nombre,'es'));
 }
 
+function openEstructura(g){
+  panelInitialTab = 'Estructura';
+  openPanel(g);
+}
+
 function renderPersonas(){
   const el = document.getElementById('personas-scroll');
   el.replaceChildren();
@@ -1589,27 +1868,59 @@ function renderPersonas(){
     document.getElementById('counter').textContent = 'Personas: error al cargar';
     return;
   }
-  const rows = filteredPositions();
-  const people = groupByPerson(rows);
   const totalPeople = new Set(peoplePositions.map(p=>p.person_id)).size;
-  document.getElementById('counter').textContent = people.length + ' de ' + totalPeople + ' personas · ' + rows.length + ' cargos';
-
-  const verified = peoplePositions.filter(p=>p.verificado_at).length;
-  el.appendChild(domEl('div','mg-caveat',
-    'Directorio de liderazgo para armar ternas. ' +
-    (verified ? (verified + ' de ' + peoplePositions.length + ' cargos tienen fecha de verificación.')
-              : 'Ningún cargo está verificado todavía: los datos salen del texto de liderazgo que ya tenía el mapa. Confirmalos con una fuente antes de contactar.') +
-    ' Tocá una empresa o grupo para ver su ficha.'));
-
-  if(!people.length){
-    el.appendChild(domEl('div','gs-empty','Ninguna persona coincide con estos filtros.'));
+  const q = ppQ.value.trim();
+  if(q){
+    const people = groupByPerson(filteredPositions());
+    document.getElementById('counter').textContent = people.length + (people.length===1 ? ' persona encontrada' : ' personas encontradas');
+    if(!people.length){ el.appendChild(domEl('div','gs-empty','Nadie coincide con "' + q + '".')); return; }
+    const MAX = 30;
+    people.slice(0, MAX).forEach(([pid, pos])=> el.appendChild(personCard(pid, pos)));
+    if(people.length > MAX) el.appendChild(domEl('div','est-gap', 'Hay ' + (people.length - MAX) + ' más: escribí algo más preciso para achicar la búsqueda.'));
     return;
   }
-  people.forEach(([pid, pos])=> el.appendChild(personCard(pid, pos)));
+  document.getElementById('counter').textContent = totalPeople + ' personas en ' + new Set(peoplePositions.map(p=>p.grupo).filter(Boolean)).size + ' grupos';
+  el.appendChild(domEl('div','mg-caveat',
+    'Elegí un grupo para ver cómo está armado por dentro: dueños, directorio, quién lo conduce y sus áreas. ' +
+    'Para encontrar a alguien puntual, usá el buscador de arriba.'));
+
+  const actuales = peoplePositions.filter(p=>p.actual && p.grupo);
+  const porGrupo = new Map();
+  actuales.forEach(p=>{ if(!porGrupo.has(p.grupo)) porGrupo.set(p.grupo, []); porGrupo.get(p.grupo).push(p); });
+  const grid = domEl('div','pg-grid');
+  [...porGrupo.entries()].sort((a,b)=> new Set(b[1].map(p=>p.person_id)).size - new Set(a[1].map(p=>p.person_id)).size)
+    .forEach(([nombre, rows])=>{
+      const g = groupByName.get(nombre) || dataAll.find(x=>x.grupo===nombre);
+      const card = domEl('button','pg-card'); card.type = 'button';
+      const top = domEl('div','pg-top');
+      const dot = domEl('span','pc-dot'); dot.style.background = g ? groupRubroColor(g.rubro) : '#A3A3A3'; dot.setAttribute('aria-hidden','true');
+      top.append(dot, domEl('span','pg-name', nombre.replace(/^Grupo /,'')));
+      if(g && isInactiva(g.situacion)) top.appendChild(domEl('span','sit-tag', SITUACION_LABEL[g.situacion] || 'No opera'));
+      card.appendChild(top);
+      const n = new Set(rows.map(p=>p.person_id)).size;
+      const emp = new Set(rows.map(p=>p.empresa).filter(e=> e && e!==nombre)).size;
+      card.appendChild(domEl('div','pg-meta', n + (n===1?' persona':' personas') + (emp ? ' · ' + emp + (emp===1?' empresa':' empresas') : '')));
+      const bars = domEl('div','pg-tiers');
+      TIERS.forEach(t=>{
+        const k = new Set(rows.filter(p=>tierOf(p)===t.key).map(p=>p.person_id)).size;
+        const s = domEl('span','pg-tier' + (k ? '' : ' off'), t.label.replace(' y fundadores','') + ' ' + k);
+        bars.appendChild(s);
+      });
+      card.appendChild(bars);
+      const lider = rows.find(p=>tierOf(p)==='conduccion') || rows.find(p=>tierOf(p)==='duenos') || rows[0];
+      if(lider) card.appendChild(domEl('div','pg-lider', lider.nombre + ' · ' + shortCargo(lider)));
+      card.setAttribute('aria-label', 'Ver la estructura de ' + nombre + ': ' + n + ' personas');
+      if(g) card.addEventListener('click', ()=> openEstructura(g));
+      grid.appendChild(card);
+    });
+  el.appendChild(grid);
+  const sinDatos = data.filter(g=> !porGrupo.has(g.grupo)).map(g=>g.grupo.replace(/^Grupo /,''));
+  if(sinDatos.length) el.appendChild(domEl('div','est-gap', 'Sin personas cargadas todavía: ' + sinDatos.join(' · ')));
 }
 
 document.getElementById('pp-csv').addEventListener('click', ()=>{
   const rows = filteredPositions();
+
   const head = ['Nombre','Cargo','Nivel','Empresa','Grupo','Rubro','Cargo actual','Familia propietaria','Fuente','Verificado'];
   const q = v=> '"' + String(v ?? '').replace(/"/g,'""') + '"';
   const lines = [head.map(q).join(';')].concat(rows.map(p=>[
@@ -1683,8 +1994,9 @@ function renderZonal(){
 
   const zonesUsed = [...new Set(filtered.map(l=>l.zone))];
   if(byZone){
-    renderLegend('svg-zonal', 'Color = zona de mercado', zonesUsed.map(z=>({label:z, color:zoneColors[z]||'#5B6B7C'}))
-      .concat([{kind:'sep'}, {label:'Tenue y punteado = independiente', color:'#7C8FA6', kind:'indep'}]));
+    // cada bloque ya lleva el nombre de su zona arriba: la leyenda solo explica
+    // lo que no se ve escrito (antes listaba las 12 zonas y tapaba el mapa)
+    renderLegend('svg-zonal', 'Cómo leerlo', [{label:'Tenue y punteado = independiente', color:'#7C8FA6', kind:'indep'}]);
   } else {
     const gruposAqui = [...new Map(filtered.filter(l=>l.source==='grupo').map(l=>[l.grupo.grupo, l])).values()];
     const items = gruposAqui.map(l=>({label:l.grupo.grupo, color:l.color}));
@@ -1766,11 +2078,6 @@ function companyRow(leaf, subText){
   makeClickable(div, leaf.name + '. Abrir ficha', ()=>openLeafPanel(leaf));
   return div;
 }
-function appendPeopleSection(container, rows, title){
-  if(!rows.length) return;
-  container.appendChild(domEl('div','mg-section-title', title + ' (' + new Set(rows.map(r=>r.person_id)).size + ')'));
-  groupByPerson(rows).forEach(([pid,pos])=> container.appendChild(personCard(pid, pos, {compact:true, hideRubro:true})));
-}
 function openLeafPanel(leaf){
   if(activeTab==='grupos' && leaf.source==='grupo' && leaf.grupo) enterGroup(leaf.grupo.grupo);
   document.getElementById('p-eyebrow').textContent = leaf.source==='grupo' ? 'Empresa · ' + leaf.grupo.grupo : 'Empresa independiente';
@@ -1817,7 +2124,7 @@ function openLeafPanel(leaf){
   }
 
   // Personas con cargo en esta empresa (de la tabla de personas)
-  appendPeopleSection(empresasEl, peoplePositions.filter(p=>p.empresa===leaf.name), 'Personas en esta empresa');
+  appendEstructuraSection(empresasEl, peoplePositions.filter(p=>p.empresa===leaf.name), false);
 
   // Quién más compite en el mismo rubro exacto — siempre visible, con o sin resultados
   // por rubro UNIFICADO (igual que la vista Competencia)
@@ -1950,7 +2257,7 @@ function renderAlertas(){
   el.replaceChildren();
   el.appendChild(h('div','mg-caveat',
     'Empresas que dejaron de pagar, bajaron de calificación, fueron intervenidas, pidieron convocatoria de acreedores, quebraron o cerraron. ' +
-    'No se borran del mapa: quedan en gris como registro, con la fecha y la fuente de cada hecho. Las más recientes, arriba.'));
+    'Las que ya no operan (intervenidas, en quiebra o cerradas) salen del mapa principal, pero quedan acá como registro, con la fecha y la fuente de cada hecho. Las más recientes, arriba.'));
   if(alertasError){
     el.appendChild(h('div','mg-caveat aviso-rubros', '⚠️ No se pudieron cargar las alertas (market_alertas): ' + alertasError +
       '. Falta aplicar supabase/migrations/20261219000000_alertas_empresas.sql en Supabase.'));
@@ -2089,7 +2396,7 @@ function applyRoute(){
       switchTab('competencia');
     } else if(kind==='persona'){
       closePanel();
-      ppQ.value = arg; ppNivel.value=''; ppRubro.value=''; ppEmpresa.value=''; ppVerif.value=''; ppActual.checked=false; ppNoFam.checked=false;
+      ppQ.value = arg;
       switchTab('personas');
     } else if(TAB_NAMES.includes(kind)){
       closePanel();
@@ -2200,7 +2507,7 @@ function openPanel(d){
   document.getElementById('p-eyebrow').textContent = d.situacion ? 'Grupo económico · ' + (SITUACION_LABEL[d.situacion] || '') : 'Grupo económico';
   document.getElementById('p-nombre').textContent = d.grupo;
   document.getElementById('p-rubro').textContent = d.rubro;
-  document.getElementById('p-rubro').style.borderColor = colorFor(d.rubro);
+  document.getElementById('p-rubro').style.borderColor = groupRubroColor(d.rubro);
   sourceLine(d.fuente, d.fuente_url, d.verificado_at, document.getElementById('p-src'));
   document.getElementById('p-stats').style.display = 'grid';
   document.getElementById('p-empleados-label').textContent = 'Empleados';
@@ -2218,7 +2525,7 @@ function openPanel(d){
   appendAlertSection(cont, alertas.filter(a=> a.group_id===d.id || d.empresas.some(e=> e.id===a.company_id)), d.situacion);
   cont.appendChild(domEl('div','mg-section-title','Empresas del grupo (' + d.empresas.length + ')'));
   allLeavesFull.filter(l=>l.grupo===d).forEach(l=> cont.appendChild(companyRow(l, l.rubro)));
-  appendPeopleSection(cont, peoplePositions.filter(p=>p.grupo===d.grupo), 'Personas del grupo');
+  appendEstructuraSection(cont, peoplePositions.filter(p=>p.grupo===d.grupo), true);
   setRoute('#grupo/' + encodeURIComponent(d.grupo));
   showPanel();
 }
@@ -2233,6 +2540,7 @@ function tabLabelOf(title){
   if(/^Alertas/i.test(t)) return 'Alertas';
   if(/^Empresas del grupo/i.test(t)) return 'Empresas';
   if(/^Personas/i.test(t)) return 'Personas';
+  if(/^Estructura/i.test(t)) return 'Estructura';
   if(/^(Compite con|Competencia)/i.test(t)) return 'Competencia';
   if(/^Otras empresas de|sin otras empresas/i.test(t)) return 'Su grupo';
   return t.length > 18 ? t.slice(0,17) + '…' : t;
@@ -2297,7 +2605,9 @@ function tabifyPanel(){
     panel.scrollTop = 0;
   }
   bar.hidden = panes.length < 2;
-  pick(0);
+  const ini = panelInitialTab ? panes.findIndex(p=>p.label===panelInitialTab) : -1;
+  panelInitialTab = null;
+  pick(ini > 0 ? ini : 0);
 }
 function showPanel(){
   tabifyPanel();
@@ -2367,6 +2677,15 @@ async function fetchAll(){
   return raw;
 }
 
+/* Fila de chips más ancha que la pantalla: se marca para mostrar el degradé. */
+function updateChipOverflow(){
+  document.querySelectorAll('.chipRow').forEach(r=>{
+    r.classList.toggle('more', r.scrollWidth - r.clientWidth - r.scrollLeft > 4);
+  });
+}
+document.addEventListener('scroll', e=>{ if(e.target.classList && e.target.classList.contains('chipRow')) updateChipOverflow(); }, true);
+window.addEventListener('resize', ()=> requestAnimationFrame(updateChipOverflow));
+
 /* Arma una fila de chips; conserva el chip activo si sigue existiendo. */
 function fillChips(row, values, attr, labelFn, current){
   row.replaceChildren();
@@ -2382,6 +2701,7 @@ function fillChips(row, values, attr, labelFn, current){
     b.appendChild(document.createTextNode(lbl.text));
     row.appendChild(b);
   });
+  requestAnimationFrame(updateChipOverflow);
   return active;
 }
 
@@ -2427,7 +2747,8 @@ function applyData(raw){
   grupoColor = d3.scaleOrdinal().domain(data.map(d=>d.grupo)).range(grupoColorList);
 
   const rubros = ["todos", ...new Set(data.map(d=>d.rubro))];
-  activeRubro = fillChips(chipRow, rubros, 'rubro', r=> r==="todos" ? {text:"Todos"} : {text:r, color:colorFor(r)}, activeRubro);
+  buildMainRubroColors(rubros.slice(1));
+  activeRubro = fillChips(chipRow, rubros, 'rubro', r=> r==="todos" ? {text:"Todos"} : {text:r, color:groupRubroColor(r)}, activeRubro);
 
   allLeavesFull = buildAllLeaves(dataAll);
   allLeaves = allLeavesFull.filter(l=> !isInactiva(l.situacion) && !(l.grupo && isInactiva(l.grupo.situacion)));
@@ -2458,7 +2779,6 @@ function applyData(raw){
   groupByName.clear(); leafByName.clear();
   dataAll.forEach(g=> groupByName.set(g.grupo, g));
   allLeavesFull.forEach(l=>{ if(!leafByName.has(l.name)) leafByName.set(l.name, l); });
-  fillPersonasFilters();
   buildSearchIndex();
 }
 
