@@ -101,6 +101,7 @@
   .mg-dato{font-size:12.5px;line-height:1.45;margin-bottom:6px;}
   .mg-fuente{font-family:'IBM Plex Mono';font-size:10px;color:var(--slate);}
   .mg-caveat{font-size:11.5px;color:var(--paper-dim);line-height:1.5;background:rgba(196,135,74,0.08);border:1px solid rgba(196,135,74,0.25);border-radius:10px;padding:10px 12px;margin-bottom:4px;}
+  .aviso-rubros{background:rgba(224,83,61,0.10);border-color:rgba(224,83,61,0.55);color:var(--paper);margin:12px 0 4px;}
 
   #panel{position:fixed;top:0;right:0;height:100%;height:100dvh;width:min(340px,88vw);background:var(--ink-2);border-left:1px solid var(--line);box-shadow:-16px 0 40px rgba(0,0,0,0.35);transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);z-index:5;padding:22px 20px;overflow-y:auto;}
   #panel.open{transform:translateX(0);}
@@ -131,9 +132,6 @@
   .rs-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
   .rs-stat{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:14px 14px;}
   .rs-stat-value{font-family:'Barlow Condensed';font-weight:700;font-size:26px;color:var(--accent);line-height:1;}
-  .rs-stat-grid.three{grid-template-columns:repeat(3,1fr);margin-top:-8px;}
-  .rs-stat.go{cursor:pointer;transition:border-color .15s ease;}
-  .rs-stat.go:hover{border-color:var(--teal);}
   .rs-stat-label{font-family:'IBM Plex Mono';font-size:10px;color:var(--paper-dim);text-transform:uppercase;letter-spacing:0.8px;margin-top:6px;}
   .rs-sector-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
   .rs-sector-name{font-size:12px;width:118px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -168,6 +166,90 @@
   .pc-lideres{font-size:12.5px;line-height:1.5;margin-bottom:4px;}
   .pc-meta{font-family:'IBM Plex Mono';font-size:10.5px;color:var(--paper-dim);}
 
+  /* --- Íconos SVG (reemplazan emojis: se ven igual en todos los equipos) --- */
+  .ico{width:1em;height:1em;display:inline-block;vertical-align:-0.125em;flex-shrink:0;}
+  .badge .ico{width:11px;height:11px;}
+  #exportBtn{display:inline-flex;align-items:center;gap:5px;}
+  #closePanel .ico{width:18px;height:18px;}
+
+  /* --- Leyendas de color (Grupos, Competencia, Zonal) --- */
+  .legend{position:absolute;left:10px;bottom:10px;z-index:2;max-width:min(260px,calc(100% - 70px));max-height:calc(100% - 20px);overflow-y:auto;
+    background:rgba(15,44,63,0.92);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:11px;color:var(--paper);
+    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
+  .legend-title{font-family:'IBM Plex Mono';font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--paper-dim);margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .legend-toggle{background:none;border:none;color:var(--paper-dim);font:inherit;cursor:pointer;padding:2px 4px;}
+  .legend-toggle:hover{color:var(--paper);}
+  .legend.collapsed .legend-items{display:none;}
+  .legend.collapsed .legend-title{margin-bottom:0;}
+  .legend-items{display:flex;flex-direction:column;gap:3px;}
+  .legend-item{display:flex;align-items:center;gap:7px;line-height:1.25;}
+  .legend-sw{width:11px;height:11px;border-radius:3px;flex-shrink:0;}
+  .legend-sw.round{border-radius:50%;}
+  .legend-sw.indep{opacity:0.55;outline:1px dashed var(--paper);outline-offset:-1px;}
+  .legend-sep{height:1px;background:var(--line);margin:4px 0;}
+  .chip-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0;}
+
+  /* --- Controles de zoom (+ / − / restablecer) --- */
+  .zoom-ctrl{position:absolute;right:10px;bottom:10px;z-index:2;display:flex;flex-direction:column;gap:4px;}
+  .zoom-ctrl button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:rgba(15,44,63,0.92);color:var(--paper);
+    font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .zoom-ctrl button:hover{border-color:var(--accent);}
+  .zoom-ctrl .ico{width:15px;height:15px;}
+
+  /* nodos SVG navegables con teclado */
+  .node:focus,.orbit-node:focus,.zn-leaf:focus{outline:none;}
+  .node:focus-visible circle,.orbit-node:focus-visible circle{stroke:var(--accent)!important;stroke-width:3px!important;stroke-dasharray:none!important;}
+  .zn-leaf:focus-visible rect{stroke:var(--accent);stroke-width:3px;}
+
+  /* --- Márgenes: gráfico de barras comparativo --- */
+  .mg-chart{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px 10px;margin-bottom:12px;}
+  .mg-chart-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,1.4fr) 58px;align-items:center;gap:10px;padding:5px 4px;border-radius:6px;cursor:pointer;}
+  .mg-chart-row:hover,.mg-chart-row:focus-visible{background:rgba(240,237,228,0.05);}
+  .mg-chart-label{min-width:0;}
+  .mg-chart-label b{display:block;font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mg-chart-label span{display:block;font-family:'IBM Plex Mono';font-size:10px;color:var(--paper-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mg-chart-track{position:relative;height:12px;border-radius:0 4px 4px 0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),rgba(231,237,236,0.10) calc(25% - 1px) 25%);}
+  .mg-chart-fill{height:100%;background:var(--accent);border-radius:0 4px 4px 0;}
+  .mg-chart-val{font-family:'Barlow Condensed';font-weight:700;font-size:15px;text-align:right;}
+  .mg-chart-axis{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,1.4fr) 58px;gap:10px;padding:2px 4px 0;}
+  .mg-chart-axis div:nth-child(2){display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:9px;color:var(--slate);}
+  .mg-chart-note{font-size:11px;color:var(--paper-dim);margin-top:8px;line-height:1.4;}
+  .mg-card.flash{border-color:var(--accent);transition:border-color .2s;}
+
+  /* --- Aviso de datos actualizados / sin conexión --- */
+  #toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:6;background:var(--ink-2);
+    border:1px solid var(--teal);color:var(--paper);font-size:12px;padding:8px 14px;border-radius:99px;transition:opacity .25s,transform .25s;max-width:90vw;text-align:center;}
+  #toast.show{opacity:1;transform:translate(-50%,0);}
+
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+
+  /* --- Celular y pantallas chicas --- */
+  #tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;}
+  #tabs::-webkit-scrollbar{display:none;}
+  .tab{scroll-snap-align:start;white-space:nowrap;}
+  #exportBtn{flex:0 0 auto;margin-right:2px;}
+  @media (max-width:600px){
+    header{padding:8px 12px 5px;align-items:center;}
+    .brand-mark{height:22px;}
+    h1{font-size:14.5px;}
+    .brand small{font-size:9px;letter-spacing:1px;}
+    .meta{font-size:9.5px;max-width:40vw;}
+    #tabs{padding:0 4px;}
+    .tab{padding:10px 11px;font-size:13px;}
+    #exportBtn .lbl{display:none;}
+    #controls{flex-wrap:wrap;}
+    #searchWrap{flex:1 1 100%;order:-1;}
+    #search,#search:focus{width:100%;font-size:16px;padding:8px 13px;}
+    .chip{padding:8px 13px;}
+    .note{font-size:9px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    #panel{width:100vw;border-left:none;padding:18px 16px calc(18px + env(safe-area-inset-bottom));}
+    .legend{font-size:10.5px;max-width:calc(100% - 64px);}
+    .mg-chart-row,.mg-chart-axis{grid-template-columns:minmax(0,1fr) minmax(70px,1fr) 52px;gap:8px;}
+    .rs-stat-value{font-size:22px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important;}
+  }
   /* --- Buscador global (header) --- */
   header{align-items:center;}
   #gsWrap{position:relative;flex:1 1 auto;max-width:400px;min-width:0;}
@@ -231,6 +313,9 @@
   .pp-past{opacity:0.7;}
 
   /* --- Resumen: calidad de datos --- */
+  .rs-stat-grid.three{grid-template-columns:repeat(3,1fr);margin-top:-8px;}
+  .rs-stat.go{cursor:pointer;transition:border-color .15s ease;}
+  .rs-stat.go:hover{border-color:var(--teal);}
   .rs-dq{display:grid;grid-template-columns:1fr auto auto auto;gap:6px 12px;font-size:12px;align-items:center;margin-bottom:6px;}
   .rs-dq .h{font-family:'IBM Plex Mono';font-size:9.5px;color:var(--slate);text-transform:uppercase;letter-spacing:0.6px;}
   .rs-dq .n{font-family:'IBM Plex Mono';text-align:right;}
@@ -258,62 +343,62 @@
       <input id="gs" type="search" placeholder="Buscar empresa, grupo, persona o rubro…" autocomplete="off" aria-label="Búsqueda global" aria-controls="gsResults">
       <div id="gsResults" role="listbox"></div>
     </div>
-    <div class="meta" id="counter"></div>
+    <div class="meta" id="counter" role="status" aria-live="polite"></div>
   </header>
 
-  <nav id="tabs">
-    <button class="tab active" data-tab="resumen">Resumen</button>
-    <button class="tab" data-tab="grupos">Grupos</button>
-    <button class="tab" data-tab="margenes">Márgenes</button>
-    <button class="tab" data-tab="competencia">Competencia</button>
-    <button class="tab" data-tab="zonal">Zonal</button>
-    <button class="tab" data-tab="personas">Personas</button>
-    <button class="tab" data-tab="panorama">Panorama</button>
-    <button id="exportBtn" title="Exportar todo el dataset a JSON">⇩ JSON</button>
+  <nav id="tabs" role="tablist" aria-label="Vistas del mapa">
+    <button class="tab active" role="tab" id="tab-resumen" aria-controls="view-resumen" aria-selected="true" data-tab="resumen">Resumen</button>
+    <button class="tab" role="tab" id="tab-grupos" aria-controls="view-grupos" aria-selected="false" tabindex="-1" data-tab="grupos">Grupos</button>
+    <button class="tab" role="tab" id="tab-margenes" aria-controls="view-margenes" aria-selected="false" tabindex="-1" data-tab="margenes">Márgenes</button>
+    <button class="tab" role="tab" id="tab-competencia" aria-controls="view-competencia" aria-selected="false" tabindex="-1" data-tab="competencia">Competencia</button>
+    <button class="tab" role="tab" id="tab-zonal" aria-controls="view-zonal" aria-selected="false" tabindex="-1" data-tab="zonal">Zonal</button>
+    <button class="tab" role="tab" id="tab-personas" aria-controls="view-personas" aria-selected="false" tabindex="-1" data-tab="personas">Personas</button>
+    <button class="tab" role="tab" id="tab-panorama" aria-controls="view-panorama" aria-selected="false" tabindex="-1" data-tab="panorama">Panorama</button>
+    <button id="exportBtn" title="Exportar todo el dataset a JSON" aria-label="Descargar todos los datos en formato JSON"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="lbl">JSON</span></button>
   </nav>
 
   <!-- TAB: mapeo zonal — todas las empresas (de grupos + independientes) agrupadas por zona/rubro -->
-  <div id="view-zonal" class="view">
+  <div id="view-zonal" class="view" role="tabpanel" aria-labelledby="tab-zonal">
     <div id="controls-zonal">
       <div class="chipRow" id="chipRowZonal"></div>
     </div>
-    <div id="stage-zonal"><svg id="svg-zonal"></svg></div>
+    <div id="stage-zonal"><svg id="svg-zonal" role="group" aria-label="Mapa interactivo: usá Tab para recorrer los elementos y Enter para ver el detalle"></svg><div class="legend" id="legend-svg-zonal" hidden></div><div class="zoom-ctrl" data-svg="svg-zonal"></div></div>
   </div>
 
   <!-- TAB 5: panorama competitivo — actores independientes fuera de los grupos familiares -->
-  <div id="view-panorama" class="view">
+  <div id="view-panorama" class="view" role="tabpanel" aria-labelledby="tab-panorama">
     <div id="panorama-scroll"></div>
   </div>
 
   <!-- TAB 0: resumen ejecutivo -->
-  <div id="view-resumen" class="view active">
+  <div id="view-resumen" class="view active" role="tabpanel" aria-labelledby="tab-resumen">
     <div id="resumen-scroll"></div>
   </div>
 
   <!-- TAB 1: mapa de burbujas por grupo -->
-  <div id="view-grupos" class="view">
+  <div id="view-grupos" class="view" role="tabpanel" aria-labelledby="tab-grupos">
     <div id="controls">
       <div class="chipRow" id="chipRow"></div>
-      <div id="searchWrap"><input id="search" type="text" placeholder="Buscar…"></div>
+      <div id="searchWrap"><input id="search" type="search" placeholder="Buscar…" aria-label="Buscar grupo o empresa" autocomplete="off"></div>
     </div>
-    <div id="stage"><svg id="svg-grupos"></svg></div>
+    <div id="stage"><svg id="svg-grupos" role="group" aria-label="Mapa interactivo: usá Tab para recorrer los elementos y Enter para ver el detalle"></svg><div class="legend" id="legend-svg-grupos" hidden></div><div class="zoom-ctrl" data-svg="svg-grupos"></div></div>
   </div>
 
   <!-- TAB 2: márgenes de mercado -->
-  <div id="view-margenes" class="view">
+  <div id="view-margenes" class="view" role="tabpanel" aria-labelledby="tab-margenes">
     <div id="margenes-scroll"></div>
   </div>
 
   <!-- TAB 3: competencia por rubro, vista orbital -->
-  <div id="view-competencia" class="view">
+  <div id="view-competencia" class="view" role="tabpanel" aria-labelledby="tab-competencia">
     <div id="controls-comp">
       <div class="chipRow" id="chipRowComp"></div>
     </div>
-    <div id="stage-comp"><svg id="svg-comp"></svg></div>
+    <div id="stage-comp"><svg id="svg-comp" role="group" aria-label="Mapa interactivo: usá Tab para recorrer los elementos y Enter para ver el detalle"></svg><div class="legend" id="legend-svg-comp" hidden></div><div class="zoom-ctrl" data-svg="svg-comp"></div></div>
   </div>
 
   <!-- TAB 4: personas clave / liderazgo -->
-  <div id="view-personas" class="view">
+  <div id="view-personas" class="view" role="tabpanel" aria-labelledby="tab-personas">
     <div id="controls-personas">
       <input id="pp-q" type="text" placeholder="Nombre o cargo…" aria-label="Buscar persona o cargo">
       <select id="pp-nivel" aria-label="Nivel del cargo"></select>
@@ -327,7 +412,7 @@
       </select>
       <label><input id="pp-actual" type="checkbox" checked> Solo cargos actuales</label>
       <label><input id="pp-nofam" type="checkbox"> Sin familia propietaria</label>
-      <button id="pp-csv" title="Descargar la lista filtrada para Excel">⇩ CSV</button>
+      <button id="pp-csv" type="button" title="Descargar la lista filtrada para Excel">⇩ CSV</button>
     </div>
     <div id="personas-scroll"></div>
   </div>
@@ -336,8 +421,9 @@
 </div>
 
 <div id="overlay"></div>
-<div id="panel">
-  <button id="closePanel" aria-label="Cerrar">✕</button>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="panel" role="dialog" aria-modal="true" aria-labelledby="p-nombre" aria-hidden="true">
+  <button id="closePanel" aria-label="Cerrar detalle"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="eyebrow" id="p-eyebrow">Grupo económico</div>
   <h2 id="p-nombre"></h2>
   <div class="rubro-tag" id="p-rubro"></div>
@@ -353,7 +439,8 @@
 </div>
 
 <script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+/* Sin librería de Supabase: los datos se leen con fetch() directo a la API
+   REST (más liviano y sin depender de una versión externa que pueda cambiar). */
 
 /* =========================================================================
    Conexión a Supabase — fuente de datos del mapa (antes hardcodeado acá).
@@ -363,7 +450,134 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
    ========================================================================= */
 const SUPABASE_URL = "https://yigedbrpvvxjmmrpeifr.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlpZ2VkYnJwdnZ4am1tcnBlaWZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0MDQ1MzYsImV4cCI6MjA5NTk4MDUzNn0.vxT4B41TvesXN9he7IK1YrSBNHSmIAjAlK5fN_d8vW4";
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/* Lee una tabla completa (solo lectura) ordenada por sort_order. */
+async function fetchTable(table, query='select=*&order=sort_order'){
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+  });
+  if(!res.ok) throw new Error(`${table}: HTTP ${res.status}`);
+  return res.json();
+}
+
+/* Caché local: la última versión de los datos se guarda en el navegador.
+   Al volver a abrir el mapa se muestra al instante desde la caché y, en
+   segundo plano, se piden los datos frescos a Supabase; si cambiaron, se
+   vuelve a dibujar la vista y se avisa con un mensaje breve. */
+const CACHE_KEY = 'mapa-grupos-cache-v2';
+function readCache(){
+  try { const c = JSON.parse(localStorage.getItem(CACHE_KEY)); return c && c.raw ? c : null; }
+  catch(e){ return null; }
+}
+function writeCache(raw){
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), raw })); } catch(e){ /* sin espacio o modo privado: se ignora */ }
+}
+
+/* Íconos SVG en línea (en vez de emojis, que cambian según el equipo y los
+   lectores de pantalla leen de forma confusa). */
+const ICON_PATHS = {
+  gptw: 'M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.6 1.2 4.4 2.5h2C13.8 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z',
+  topofmind: 'M8 21h8M12 16v5M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3a3 3 0 0 1-3 4M7 6H4a3 3 0 0 0 3 4'
+};
+const BADGE_LABEL = { gptw: 'Great Place to Work', topofmind: 'Top of Mind' };
+function iconSvg(kind, cls='ico'){
+  const p = ICON_PATHS[kind]; if(!p) return '';
+  const filled = kind==='gptw';
+  return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" ${filled ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'}><path d="${p}"/></svg>`;
+}
+/* Dibuja el ícono de distinción dentro de un SVG de D3 (centrado en x,y). */
+function appendBadgeIcon(sel, kind, x, y, size){
+  if(!ICON_PATHS[kind]) return;
+  const color = kind==='gptw' ? '#B7D68A' : '#E3B27C';
+  const g = sel.append('g').attr('transform', `translate(${x - size/2},${y - size/2}) scale(${size/24})`).attr('aria-hidden','true').style('pointer-events','none');
+  g.append('circle').attr('cx',12).attr('cy',12).attr('r',14).attr('fill','#071822').attr('opacity',0.75);
+  const path = g.append('path').attr('d', ICON_PATHS[kind]);
+  if(kind==='gptw') path.attr('fill', color);
+  else path.attr('fill','none').attr('stroke',color).attr('stroke-width',2.2).attr('stroke-linecap','round').attr('stroke-linejoin','round');
+}
+
+/* Hace que un nodo SVG se pueda enfocar con Tab y abrir con Enter/Espacio. */
+function makeKeyboardable(sel, labelFn, onActivate){
+  sel.attr('tabindex', 0).attr('role','button').attr('aria-label', labelFn)
+    .on('keydown', (event, d)=>{
+      if(event.key==='Enter' || event.key===' '){ event.preventDefault(); onActivate(d); }
+    });
+}
+
+/* Igual que makeKeyboardable pero para tarjetas/filas HTML que se abren con un clic. */
+function makeClickable(node, label, onActivate){
+  node.tabIndex = 0; node.setAttribute('role','button'); node.setAttribute('aria-label', label);
+  node.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); onActivate(); } });
+}
+
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 3200);
+}
+
+/* Leyenda HTML encima del mapa. items: [{label, color, kind:'round'|'square'|'indep'|'sep'}] */
+function renderLegend(svgId, title, items){
+  const el = document.getElementById('legend-'+svgId);
+  if(!items || !items.length){ el.hidden = true; return; }
+  const collapsedPref = el.dataset.collapsed ?? (window.innerWidth < 600 ? '1' : '0');
+  el.dataset.collapsed = collapsedPref;
+  el.classList.toggle('collapsed', collapsedPref==='1');
+  el.replaceChildren();
+  const head = document.createElement('div'); head.className = 'legend-title';
+  const ttl = document.createElement('span'); ttl.textContent = title;
+  const btn = document.createElement('button'); btn.className = 'legend-toggle'; btn.type = 'button';
+  btn.setAttribute('aria-expanded', collapsedPref==='1' ? 'false' : 'true');
+  btn.textContent = collapsedPref==='1' ? 'Ver' : 'Ocultar';
+  btn.addEventListener('click', ()=>{
+    const c = !el.classList.contains('collapsed');
+    el.classList.toggle('collapsed', c); el.dataset.collapsed = c ? '1' : '0';
+    btn.textContent = c ? 'Ver' : 'Ocultar'; btn.setAttribute('aria-expanded', c ? 'false' : 'true');
+  });
+  head.append(ttl, btn); el.appendChild(head);
+  const list = document.createElement('div'); list.className = 'legend-items';
+  items.forEach(it=>{
+    if(it.kind==='sep'){ const s = document.createElement('div'); s.className='legend-sep'; list.appendChild(s); return; }
+    const row = document.createElement('div'); row.className = 'legend-item';
+    const sw = document.createElement('span'); sw.className = 'legend-sw' + (it.kind==='round' ? ' round' : '') + (it.kind==='indep' ? ' round indep' : '');
+    sw.style.background = it.color;
+    const lb = document.createElement('span'); lb.textContent = it.label;
+    row.append(sw, lb); list.appendChild(row);
+  });
+  el.appendChild(list);
+  el.hidden = false;
+}
+
+/* Botones de zoom (+ / − / restablecer) para cada mapa. */
+function setupZoomControls(svgId, svgSel, zoomBehavior){
+  const box = document.querySelector(`.zoom-ctrl[data-svg="${svgId}"]`);
+  const mk = (label, html, fn)=>{
+    const b = document.createElement('button'); b.type='button'; b.setAttribute('aria-label', label); b.title = label;
+    b.innerHTML = html; b.addEventListener('click', fn); box.appendChild(b);
+  };
+  mk('Acercar', '+', ()=> svgSel.transition().duration(200).call(zoomBehavior.scaleBy, 1.4));
+  mk('Alejar', '−', ()=> svgSel.transition().duration(200).call(zoomBehavior.scaleBy, 1/1.4));
+  mk('Restablecer vista', '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>',
+    ()=> svgSel.transition().duration(250).call(zoomBehavior.transform, d3.zoomIdentity));
+}
+
+/* =========================================================================
+   h() — crea elementos del DOM con texto SEGURO. Todo lo que viene de la
+   base de datos (nombres, notas, fuentes) se inserta como texto plano con
+   textContent, nunca como HTML: si alguien carga un nombre con código
+   (<script>, <img onerror=…>), se muestra como texto y no se ejecuta.
+   No usar innerHTML con datos de Supabase.
+   ========================================================================= */
+function h(tag, className, ...children){
+  const e = document.createElement(tag);
+  if(className) e.className = className;
+  for(const c of children){
+    if(c == null || c === false) continue;
+    e.append(c instanceof Node ? c : String(c));
+  }
+  return e;
+}
 
 /* =========================================================================
    DATA — se carga desde Supabase en boot() (ver INIT al final del archivo).
@@ -373,15 +587,32 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
    ========================================================================= */
 let data = [];
 
-const rubroColors = {
-  "Diversificado":"#C4874A","Combustibles/Energía":"#B08D2E","Salud/Medios":"#3E7C7C",
-  "Industria/Construcción":"#9C7EBF","Agroindustria/Construcción":"#7FA65A",
-  "Automotor":"#5B8FB0","Consumo Masivo":"#8FAF5E","Retail":"#B5615A"
-};
-function colorFor(rubro){ return rubroColors[rubro] || "#5B6B7C"; }
+/* =========================================================================
+   TAXONOMÍA DE RUBROS — viene de Supabase (tablas market_rubros y
+   market_zonas). Cada rubro tiene un nombre unificado (rubro_canonico, p. ej.
+   "Agro" y "Agroindustria" → "Agroindustria"), una zona de mercado y un
+   color. Un rubro que no esté en la tabla NO se esconde: se marca como
+   "⚠ Sin clasificar" en rojo y se avisa en el Resumen.
+   ========================================================================= */
+const SIN_CLASIFICAR = "⚠ Sin clasificar";
+const SIN_CLASIFICAR_COLOR = "#E0533D";
+let rubroInfo = {};                                   // rubro → {canonico, zona, color}
+let zoneColors = { [SIN_CLASIFICAR]: SIN_CLASIFICAR_COLOR };
+let taxonomiaError = null;                            // texto si no se pudo cargar la tabla
+function canonOf(rubro){ return (rubroInfo[rubro] && rubroInfo[rubro].canonico) || rubro; }
+function zoneOf(rubro){ return (rubroInfo[rubro] && rubroInfo[rubro].zona) || SIN_CLASIFICAR; }
+function isClasificado(rubro){ return !!rubroInfo[rubro]; }
+function colorFor(rubro){
+  const i = rubroInfo[rubro];
+  if(!i) return SIN_CLASIFICAR_COLOR;
+  return i.color || zoneColors[i.zona] || SIN_CLASIFICAR_COLOR;
+}
 
 /* color estable por grupo (para la vista de Competencia) — se construye en boot() */
-const grupoColorList = ["#C4874A","#C0524F","#6FA05A","#C9A227","#3E9797","#9C7EBF","#5B8FB0","#A9714A","#6B9E82","#7C8FA6","#C9986B","#8A6FB5","#4E8B8B","#B5824A"];
+// 20 tonos: alcanza para los 18 grupos actuales sin que dos grupos compartan color
+// (antes eran 14 y los grupos 15-18 repetían el color de los primeros).
+const grupoColorList = ["#C4874A","#C0524F","#6FA05A","#C9A227","#3E9797","#9C7EBF","#5B8FB0","#A9714A","#6B9E82","#7C8FA6",
+  "#C9986B","#8A6FB5","#4E8B8B","#B5824A","#D07A9B","#8FB8DE","#A3A34A","#E08A5F","#5FA8A0","#B79FD6"];
 let grupoColor;
 
 /* =========================================================================
@@ -396,14 +627,8 @@ let marketScale = [];
    TABS
    ========================================================================= */
 let activeTab = "resumen";
-const TAB_NAMES = ['resumen','grupos','margenes','competencia','zonal','personas','panorama'];
-function switchTab(name){
-  if(!TAB_NAMES.includes(name)) return;
-  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x.dataset.tab===name));
-  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-  activeTab = name;
-  document.getElementById('view-'+activeTab).classList.add('active');
-  if(!dataReady) return;
+const tabs = [...document.querySelectorAll('.tab')];
+function renderActive(){
   if(activeTab==='resumen') renderResumen();
   if(activeTab==='grupos') renderGrupos();
   if(activeTab==='margenes') renderMargenes();
@@ -412,11 +637,39 @@ function switchTab(name){
   if(activeTab==='personas') renderPersonas();
   if(activeTab==='panorama') renderPanorama();
 }
-let dataReady = false;
-document.querySelectorAll('.tab').forEach(t=>{
+function selectTab(t, focus){
+  tabs.forEach(x=>{
+    const on = x===t;
+    x.classList.toggle('active', on);
+    x.setAttribute('aria-selected', on ? 'true' : 'false');
+    x.tabIndex = on ? 0 : -1;
+  });
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  activeTab = t.dataset.tab;
+  document.getElementById('view-'+activeTab).classList.add('active');
+  if(focus) t.focus();
+  // en celular, la pestaña elegida se desliza a la vista
+  t.scrollIntoView({block:'nearest', inline:'nearest', behavior:'smooth'});
+  if(data.length) renderActive();
+}
+const TAB_NAMES = tabs.map(t=>t.dataset.tab);
+function switchTab(name){
+  const t = tabs.find(x=>x.dataset.tab===name);
+  if(t) selectTab(t);
+}
+tabs.forEach((t,i)=>{
   t.addEventListener('click', ()=>{
-    switchTab(t.dataset.tab);
+    selectTab(t);
     setRoute('#' + (t.dataset.tab==='competencia' && activeCompRubro ? 'competencia/' + encodeURIComponent(activeCompRubro) : t.dataset.tab));
+  });
+  // navegación con flechas entre pestañas (patrón estándar de accesibilidad)
+  t.addEventListener('keydown', e=>{
+    let j = null;
+    if(e.key==='ArrowRight') j = (i+1) % tabs.length;
+    if(e.key==='ArrowLeft') j = (i-1+tabs.length) % tabs.length;
+    if(e.key==='Home') j = 0;
+    if(e.key==='End') j = tabs.length-1;
+    if(j!==null){ e.preventDefault(); selectTab(tabs[j], true); }
   });
 });
 
@@ -425,16 +678,25 @@ document.querySelectorAll('.tab').forEach(t=>{
    ========================================================================= */
 const chipRow = document.getElementById('chipRow');
 let activeRubro = "todos", searchTerm = "";
+
+/* Marca como activo el chip clickeado dentro de una fila (y lo anuncia a lectores de pantalla). */
+function activateChip(row, chip){
+  row.querySelectorAll('.chip').forEach(c=>{ c.classList.remove('active'); c.setAttribute('aria-pressed','false'); });
+  chip.classList.add('active'); chip.setAttribute('aria-pressed','true');
+}
 chipRow.addEventListener('click', e=>{
-  if(!e.target.classList.contains('chip')) return;
-  chipRow.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
-  e.target.classList.add('active');
-  activeRubro = e.target.dataset.rubro;
+  const chip = e.target.closest('.chip'); if(!chip) return;
+  activateChip(chipRow, chip);
+  activeRubro = chip.dataset.rubro;
   renderGrupos();
 });
+// Búsqueda con pequeña espera (debounce): no redibuja en cada tecla, sino
+// cuando la persona deja de escribir 180 ms.
+let searchTimer;
 document.getElementById('search').addEventListener('input', e=>{
-  searchTerm = e.target.value.toLowerCase();
-  renderGrupos();
+  clearTimeout(searchTimer);
+  const v = e.target.value;
+  searchTimer = setTimeout(()=>{ searchTerm = v.trim().toLowerCase(); renderGrupos(); }, 180);
 });
 
 const svgGrupos = d3.select("#svg-grupos");
@@ -446,14 +708,18 @@ const zoomGrupos = d3.zoom().scaleExtent([0.5, 4]).on("zoom", (event)=>{
   gGruposZoom.attr("transform", event.transform);
 });
 svgGrupos.call(zoomGrupos).on("dblclick.zoom", null);
+setupZoomControls('svg-grupos', svgGrupos, zoomGrupos);
+const gruposEmpty = svgGrupos.append("text").attr("class","orbit-hint").attr("text-anchor","middle");
+// Posiciones previas de cada burbuja: al filtrar o buscar, las que siguen
+// visibles arrancan desde donde estaban (no se re-acomoda todo de cero ni se
+// pierde el zoom que hizo la persona).
+const grupoPos = new Map();
 
 function renderGrupos(){
   const width = stageEl.clientWidth, height = stageEl.clientHeight;
   if(width < 4 || height < 4) return;
 
   svgGrupos.attr("viewBox", [0,0,width,height]);
-  gGruposZoom.selectAll("*").remove();
-  svgGrupos.call(zoomGrupos.transform, d3.zoomIdentity);
 
   let filtered = data.filter(d=> activeRubro==="todos" || d.rubro===activeRubro);
   if(searchTerm){
@@ -465,83 +731,151 @@ function renderGrupos(){
     filtered.length + " grupo" + (filtered.length!==1?"s":"") + " · " +
     filtered.reduce((a,d)=>a+d.empresas.length,0) + " empresas";
 
-  if(filtered.length===0){
-    if(simulation) simulation.stop();
-    gGruposZoom.append("text").attr("class","orbit-hint")
-      .attr("x", width/2).attr("y", height/2).attr("text-anchor","middle")
-      .text("Sin resultados para \"" + searchTerm + "\" en este rubro");
-    return;
-  }
+  // Leyenda: qué significa cada color (rubro principal del grupo)
+  const rubrosVisibles = [...new Set(filtered.map(d=>d.rubro))];
+  renderLegend('svg-grupos', 'Color = rubro principal', rubrosVisibles.map(r=>({label:r, color:colorFor(r), kind:'round'}))
+    .concat(filtered.length ? [{kind:'sep'}, {label:'Tamaño = empresas mapeadas', color:'transparent'}] : []));
+
+  gruposEmpty.attr("x", width/2).attr("y", height/2)
+    .text(filtered.length ? "" : (searchTerm ? "Sin resultados para \"" + searchTerm + "\" en este rubro" : "Sin grupos en este rubro"));
 
   // radio proporcional (área) a la cantidad de empresas mapeadas — no a una cifra de facturación
-  const rScale = d3.scaleSqrt().domain([0, d3.max(data,d=>d.empresas.length) || 1]).range([10, Math.min(width,height)*0.17]);
-  const nodes = filtered.map(d=>({...d, r: rScale(d.empresas.length)}));
-  const g = gGruposZoom;
+  // El radio máximo también se limita para que la suma de burbujas entre en
+  // pantallas angostas (celular) sin salirse por los costados.
+  const maxN = d3.max(data,d=>d.empresas.length) || 1;
+  const areaUnits = d3.sum(data, d=> d.empresas.length/maxN) || 1;
+  const fitR = Math.sqrt(width*height*0.42 / (Math.PI*areaUnits));
+  const rScale = d3.scaleSqrt().domain([0, maxN]).range([10, Math.min(Math.min(width,height)*0.17, fitR)]);
+  const nodes = filtered.map(d=>{
+    const prev = grupoPos.get(d.grupo);
+    return {...d, r: rScale(d.empresas.length),
+      x: prev ? prev.x : width/2 + (Math.random()-0.5)*width*0.3,
+      y: prev ? prev.y : height/2 + (Math.random()-0.5)*height*0.3};
+  });
 
-  const node = g.selectAll("g.node").data(nodes).join("g")
-    .attr("class","node").style("cursor","pointer")
-    .on("click",(event,d)=>openPanel(d));
-
-  node.append("circle").attr("class","bubble").attr("r", d=>d.r)
-    .attr("fill", d=>colorFor(d.rubro)).attr("opacity", 0.92);
-
-  node.append("text").attr("class","bubble-label")
+  // Patrón "join" de D3: actualiza las burbujas existentes, agrega las nuevas
+  // y quita las que ya no corresponden — sin borrar todo el dibujo.
+  const node = gGruposZoom.selectAll("g.node").data(nodes, d=>d.grupo).join(
+    enter=>{
+      const g = enter.append("g").attr("class","node").style("cursor","pointer")
+        .attr("transform", d=>`translate(${d.x},${d.y})`);
+      g.append("title");
+      g.append("circle").attr("class","bubble").attr("opacity", 0.92);
+      g.append("text").attr("class","bubble-label");
+      g.append("text").attr("class","bubble-sub").attr("dy", 13);
+      g.style("opacity",0).transition().duration(250).style("opacity",1);
+      return g;
+    },
+    update=>update,
+    exit=>exit.remove()
+  );
+  node.on("click",(event,d)=>openPanel(d));
+  makeKeyboardable(node, d=> d.grupo + ', ' + d.rubro + ', ' + d.empresas.length + ' empresas mapeadas. Abrir detalle', d=>openPanel(d));
+  node.select("title").text(d=> d.grupo + ' · ' + d.rubro + ' · ' + d.empresas.length + ' empresas');
+  node.select("circle").attr("r", d=>d.r).attr("fill", d=>colorFor(d.rubro));
+  // nombre ajustado al ancho de la burbuja (sin "Grupo " y recortado si no entra)
+  const fitName = d=>{
+    const fs = Math.max(9, Math.min(15, d.r*0.23));
+    const maxC = Math.floor(d.r*1.8 / (fs*0.52));
+    const name = d.grupo.replace(/^Grupo /,'');
+    return name.length>maxC ? name.slice(0, Math.max(3,maxC-1))+'…' : name;
+  };
+  node.select(".bubble-label")
     .attr("dy", d=> d.r > 30 ? -2 : 3)
     .style("font-size", d=> Math.max(9, Math.min(15, d.r*0.23))+"px")
-    .text(d=> d.r > 20 ? d.grupo : "");
-
-  node.filter(d=>d.r>30).append("text").attr("class","bubble-sub").attr("dy", 13)
+    .text(d=> d.r > 18 ? fitName(d) : "");
+  node.select(".bubble-sub")
     .style("font-size", d=> Math.max(8, d.r*0.12)+"px")
-    .text(d=> d.empresas.length + " empresas");
+    .text(d=> d.r > 30 ? d.empresas.length + " empresas" : "");
 
   if(simulation) simulation.stop();
+  if(!nodes.length) return;
   simulation = d3.forceSimulation(nodes)
     .force("charge", d3.forceManyBody().strength(6))
     .force("center", d3.forceCenter(width/2, height/2))
     .force("collide", d3.forceCollide().radius(d=>d.r+4).iterations(2))
-    .on("tick", ()=> node.attr("transform", d=>`translate(${d.x},${d.y})`));
+    .on("tick", ()=>{
+      // mantiene cada burbuja dentro del área visible
+      nodes.forEach(d=>{ d.x = Math.max(d.r, Math.min(width-d.r, d.x)); d.y = Math.max(d.r, Math.min(height-d.r, d.y)); });
+      node.attr("transform", d=>`translate(${d.x},${d.y})`);
+      nodes.forEach(d=>grupoPos.set(d.grupo, {x:d.x, y:d.y}));
+    });
+  // Si las burbujas ya estaban ubicadas, la animación es corta (menos "salto").
+  if(nodes.every(d=>grupoPos.has(d.grupo))) simulation.alpha(0.3);
 }
 
 /* =========================================================================
    TAB 2 — Márgenes de mercado
    ========================================================================= */
+/* Crea un elemento con clase y texto (texto siempre como texto, nunca como HTML). */
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text != null) e.textContent = text;
+  return e;
+}
+
 function renderMargenes(){
   document.getElementById('counter').textContent = (marketShare.length + marketScale.length) + " datos de mercado";
-  const el = document.getElementById('margenes-scroll');
-  el.innerHTML = "";
+  const root = document.getElementById('margenes-scroll');
+  root.replaceChildren();
 
-  const caveat = document.createElement('div');
-  caveat.className = 'mg-caveat';
-  caveat.textContent = "Esta vista solo incluye datos con fuente pública verificable. La mayoría de los grupos no publica participación de mercado por rubro — a medida que Incentiva sume información propia, esta sección puede ampliarse.";
-  el.appendChild(caveat);
+  root.appendChild(el('div','mg-caveat',"Esta vista solo incluye datos con fuente pública verificable. La mayoría de los grupos no publica participación de mercado por rubro — a medida que Incentiva sume información propia, esta sección puede ampliarse."));
 
-  const t1 = document.createElement('div');
-  t1.className = 'mg-section-title'; t1.textContent = 'Participación de mercado (con cifra)';
-  el.appendChild(t1);
+  root.appendChild(el('div','mg-section-title','Participación de mercado (con cifra)'));
 
-  marketShare.forEach(m=>{
-    const c = document.createElement('div'); c.className='mg-card';
-    c.innerHTML = `
-      <div class="mg-top"><div class="mg-rubro">${m.rubro}</div><div class="mg-valor">${m.valor}%</div></div>
-      <div class="mg-empresa">${m.grupo} · ${m.empresa}</div>
-      <div class="mg-bar-track"><div class="mg-bar-fill" style="width:${m.valor}%"></div></div>
-      <div class="mg-dato">${m.dato}</div>
-      <div class="mg-fuente">Fuente: ${m.fuente}</div>`;
-    el.appendChild(c);
+  // Gráfico de barras: todas las cifras juntas, de mayor a menor, en la misma
+  // escala 0–100 %, para comparar de un vistazo. Tocar una barra lleva a su ficha.
+  const sorted = [...marketShare].map((m,i)=>({...m, valor: Number.isFinite(m.valor) ? m.valor : 0, idx:i})).sort((a,b)=>b.valor-a.valor);
+  if(sorted.length){
+    const chart = el('div','mg-chart');
+    chart.setAttribute('role','list');
+    chart.setAttribute('aria-label','Participación de mercado por empresa, de mayor a menor');
+    sorted.forEach(m=>{
+      const row = el('div','mg-chart-row');
+      row.setAttribute('role','listitem'); row.tabIndex = 0;
+      row.title = `${m.empresa} (${m.grupo}) — ${m.valor}% en ${m.rubro}`;
+      row.setAttribute('aria-label', `${m.empresa}, ${m.grupo}: ${m.valor} por ciento del mercado de ${m.rubro}. Ver fuente`);
+      const lab = el('div','mg-chart-label');
+      lab.append(el('b',null,m.empresa), el('span',null,m.rubro + ' · ' + m.grupo));
+      const track = el('div','mg-chart-track');
+      const fill = el('div','mg-chart-fill'); fill.style.width = Math.max(0,Math.min(100,m.valor)) + '%';
+      track.appendChild(fill);
+      row.append(lab, track, el('div','mg-chart-val', m.valor + '%'));
+      const go = ()=>{
+        const card = document.getElementById('mg-card-'+m.idx);
+        if(!card) return;
+        card.scrollIntoView({behavior:'smooth', block:'center'});
+        card.classList.add('flash'); setTimeout(()=>card.classList.remove('flash'), 1400);
+      };
+      row.addEventListener('click', go);
+      row.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); go(); } });
+      chart.appendChild(row);
+    });
+    const axis = el('div','mg-chart-axis');
+    const ticks = el('div');
+    ['0%','25%','50%','75%','100%'].forEach(t=>ticks.appendChild(el('span',null,t)));
+    axis.append(el('div'), ticks, el('div'));
+    chart.appendChild(axis);
+    chart.appendChild(el('div','mg-chart-note','Cada barra es la participación de esa empresa en SU propio mercado (rubros distintos). Tocá una barra para ver el detalle y la fuente.'));
+    root.appendChild(chart);
+  }
+
+  marketShare.forEach((m,i)=>{
+    const valor = Number.isFinite(m.valor) ? m.valor : 0;
+    const c = el('div','mg-card'); c.id = 'mg-card-'+i;
+    const top = el('div','mg-top');
+    top.append(el('div','mg-rubro',m.rubro), el('div','mg-valor',valor+'%'));
+    c.append(top, el('div','mg-empresa', m.grupo + ' · ' + m.empresa), el('div','mg-dato',m.dato), el('div','mg-fuente','Fuente: ' + m.fuente));
+    root.appendChild(c);
   });
 
-  const t2 = document.createElement('div');
-  t2.className = 'mg-section-title'; t2.textContent = 'Escala operativa reportada (sin % oficial)';
-  el.appendChild(t2);
-
+  root.appendChild(el('div','mg-section-title','Escala operativa reportada (sin % oficial)'));
   marketScale.forEach(m=>{
-    const c = document.createElement('div'); c.className='mg-card';
-    c.innerHTML = `
-      <div class="mg-top"><div class="mg-rubro">${m.rubro}</div></div>
-      <div class="mg-empresa">${m.grupo} · ${m.empresa}</div>
-      <div class="mg-dato">${m.dato}</div>
-      <div class="mg-fuente">Fuente: ${m.fuente}</div>`;
-    el.appendChild(c);
+    const c = el('div','mg-card');
+    const top = el('div','mg-top'); top.appendChild(el('div','mg-rubro',m.rubro));
+    c.append(top, el('div','mg-empresa', m.grupo + ' · ' + m.empresa), el('div','mg-dato',m.dato), el('div','mg-fuente','Fuente: ' + m.fuente));
+    root.appendChild(c);
   });
 }
 
@@ -551,55 +885,6 @@ function renderMargenes(){
    Curado de Forbes Paraguay, DNIT, BVA, InfoNegocios, Cámara de Supermercados.
    ========================================================================= */
 let independientes = [];
-
-/* =========================================================================
-   Normalización de zonas de mercado (se usa en Competencia Y en Zonal)
-   ========================================================================= */
-const zoneMap = {
-  "Combustibles":"Combustibles/Energía","Energía":"Combustibles/Energía","Forestal/Industria":"Combustibles/Energía",
-  "Financiero":"Financiero/Seguros","Fintech":"Financiero/Seguros","Seguros":"Financiero/Seguros",
-  "Retail":"Retail/Consumo","Retail/Inmobiliario":"Retail/Consumo","Retail internacional":"Retail/Consumo",
-  "Gastronomía":"Retail/Consumo","Alimentos":"Retail/Consumo","Industria/Alimentos":"Retail/Consumo","Bebidas":"Retail/Consumo",
-  "Medios":"Medios/Telecom","Medios digitales":"Medios/Telecom","Telecom":"Medios/Telecom","Entretenimiento digital":"Medios/Telecom",
-  "Tecnología":"Medios/Telecom",
-  "Salud":"Salud/Farma","Farma":"Salud/Farma","Farma/Retail":"Salud/Farma",
-  "Agroindustria":"Agroindustria","Agro":"Agroindustria",
-  "Automotor":"Automotor",
-  "Construcción":"Construcción/Industria","Cemento":"Construcción/Industria","Industria":"Construcción/Industria",
-  "Industria/Retail":"Construcción/Industria","Industria/Farma":"Construcción/Industria",
-  "Logística":"Logística", "Inmobiliario":"Inmobiliario", "Tabaco":"Retail/Consumo", "Hotelería":"Turismo/Hotelería",
-  "Banca":"Financiero/Seguros", "Financieras":"Financiero/Seguros",
-  "Casas de crédito / crédito de consumo":"Financiero/Seguros", "Casas de cambio":"Financiero/Seguros",
-  "Cooperativas de ahorro y crédito":"Financiero/Seguros",
-  "Retail / supermercados":"Retail/Consumo", "Industria / agroindustria":"Agroindustria",
-  "Telecomunicaciones / logística":"Medios/Telecom", "Bebidas / consumo masivo":"Retail/Consumo",
-  "Servicios corporativos":"Servicios",
-  "Loteadoras":"Inmobiliario",
-  "Inmobiliario — desarrolladoras (top y media)":"Inmobiliario",
-  "Inmobiliario — loteadoras (venta de terrenos en cuotas)":"Inmobiliario",
-  "Consumo masivo — alimentos envasados y golosinas":"Retail/Consumo",
-  "Consumo masivo — motos, bicicletas y equipamiento":"Retail/Consumo",
-  "Electrodomésticos y tecnología (retail a crédito)":"Retail/Consumo",
-  "Logística fluvial / hidrovía":"Logística",
-  "Consumo masivo — cuidado personal y del hogar":"Retail/Consumo",
-  "Café e infusiones":"Retail/Consumo","Chocolates, golosinas y snacks":"Retail/Consumo",
-  "Lácteos y postres":"Retail/Consumo","Helados":"Retail/Consumo","Alimento para mascotas":"Retail/Consumo",
-  "Alimentos y condimentos":"Retail/Consumo",
-  "Cuidado personal e higiene":"Retail/Consumo","Limpieza del hogar":"Retail/Consumo",
-  "Bebidas alcohólicas importadas":"Retail/Consumo",
-  "Automotor (concesionarios adicionales)":"Automotor",
-  "Combustibles — emblemas adicionales":"Combustibles/Energía",
-  "Construcción — grandes contratistas":"Construcción/Industria",
-  "Agroindustria — insumos, acopio y trading de granos":"Agroindustria",
-  "Farmacéutica — laboratorios e insumos médicos":"Salud/Farma"
-};
-function zoneOf(rubro){ return zoneMap[rubro] || "Otros"; }
-const zoneColors = {
-  "Combustibles/Energía":"#B08D2E","Financiero/Seguros":"#3E7C7C","Retail/Consumo":"#C4874A",
-  "Medios/Telecom":"#5B8FB0","Salud/Farma":"#9C7EBF","Agroindustria":"#7FA65A","Automotor":"#6B9E82",
-  "Construcción/Industria":"#A9714A","Logística":"#7C8FA6","Inmobiliario":"#C0524F",
-  "Servicios":"#6C7A9C","Turismo/Hotelería":"#D4A24C","Otros":"#5B6B7C"
-};
 
 /* Lista unificada de TODAS las empresas: las de los grupos familiares
    (con back-reference a su grupo) + los actores independientes. Es la
@@ -611,14 +896,14 @@ function mutedZoneColor(zone){
 function buildAllLeaves(){
   const leaves = [];
   data.forEach(g=> g.empresas.forEach(e=> leaves.push({
-    name:e.nombre, rubro:e.rubro, zone:zoneOf(e.rubro), source:'grupo', grupo:g,
+    name:e.nombre, rubro:e.rubro, canon:canonOf(e.rubro), zone:zoneOf(e.rubro), source:'grupo', grupo:g,
     color:grupoColor(g.grupo), badge:e.badge,
     fuente:e.fuente, fuente_url:e.fuente_url, verificado_at:e.verificado_at
   })));
   independientes.forEach(sec=> sec.items.forEach(it=>{
     const rubro = it.rubro || sec.rubro, zone = zoneOf(rubro);
     leaves.push({
-      name:it.nombre, rubro, zone, source:'independiente', grupo:null,
+      name:it.nombre, rubro, canon:canonOf(rubro), zone, source:'independiente', grupo:null,
       color: mutedZoneColor(zone), nota:it.nota, badge:it.badge,
       fuente:it.fuente, fuente_url:it.fuente_url, verificado_at:it.verificado_at
     });
@@ -635,8 +920,9 @@ let allLeaves = [];
 function buildCompetenciaIndex(){
   const map = {};
   allLeaves.forEach(leaf=>{
-    if(!map[leaf.rubro]) map[leaf.rubro] = [];
-    map[leaf.rubro].push(leaf);
+    // por rubro UNIFICADO: "Agro" y "Agroindustria" compiten en la misma órbita
+    const key = isClasificado(leaf.rubro) ? leaf.canon : SIN_CLASIFICAR + ': ' + leaf.rubro;
+    (map[key] ||= []).push(leaf);
   });
   return map;
 }
@@ -647,21 +933,21 @@ let rubroKeys = [];
 const chipRowComp = document.getElementById('chipRowComp');
 let activeCompRubro;
 chipRowComp.addEventListener('click', e=>{
-  if(!e.target.classList.contains('chip')) return;
-  chipRowComp.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
-  e.target.classList.add('active');
-  activeCompRubro = e.target.dataset.rubro;
+  const chip = e.target.closest('.chip'); if(!chip) return;
+  activateChip(chipRowComp, chip);
+  activeCompRubro = chip.dataset.rubro;
+  // rubro nuevo = mapa nuevo: acá sí se vuelve a la vista inicial
+  svgComp.call(zoomComp.transform, d3.zoomIdentity);
   renderCompetencia();
   setRoute('#competencia/' + encodeURIComponent(activeCompRubro), true);
 });
+/* Elige un rubro de Competencia desde un enlace (#competencia/Rubro). */
 function selectCompRubro(rubro){
   if(!competenciaIndex[rubro]) return false;
   activeCompRubro = rubro;
-  chipRowComp.querySelectorAll('.chip').forEach(c=>{
-    const on = c.dataset.rubro===rubro;
-    c.classList.toggle('active', on);
-    if(on) c.scrollIntoView({block:'nearest', inline:'center'});
-  });
+  const chip = [...chipRowComp.querySelectorAll('.chip')].find(c=>c.dataset.rubro===rubro);
+  if(chip){ activateChip(chipRowComp, chip); chip.scrollIntoView({block:'nearest', inline:'center'}); }
+  svgComp.call(zoomComp.transform, d3.zoomIdentity);
   return true;
 }
 
@@ -676,14 +962,7 @@ const zoomComp = d3.zoom().scaleExtent([0.5, 4]).on("zoom", (event)=>{
   gCompZoom.attr("transform", event.transform);
 });
 svgComp.call(zoomComp).on("dblclick.zoom", null);
-
-// Leyenda fija (no se mueve con el pan/zoom) — se crea una sola vez y se
-// reposiciona en cada render en vez de recrearse.
-const legendComp = svgComp.append("g").attr("class","comp-legend-fixed");
-legendComp.append("circle").attr("r",5).attr("cx",5).attr("cy",0).attr("fill","#5B6B7C").attr("opacity",0.92);
-legendComp.append("text").attr("x",15).attr("y",4).attr("class","orbit-hint").style("font-size","10px").style("text-anchor","start").text("Parte de un grupo familiar");
-legendComp.append("circle").attr("r",5).attr("cx",5).attr("cy",18).attr("fill","#5B6B7C").attr("opacity",0.55).attr("stroke","#E7EDEC").attr("stroke-width",1).attr("stroke-dasharray","2 2");
-legendComp.append("text").attr("x",15).attr("y",22).attr("class","orbit-hint").style("font-size","10px").style("text-anchor","start").text("Independiente / multinacional");
+setupZoomControls('svg-comp', svgComp, zoomComp);
 
 function renderCompetencia(){
   const width = stageCompEl.clientWidth, height = stageCompEl.clientHeight;
@@ -691,75 +970,80 @@ function renderCompetencia(){
 
   svgComp.attr("viewBox", [0,0,width,height]);
   gCompZoom.selectAll("*").remove();
-  svgComp.call(zoomComp.transform, d3.zoomIdentity);
 
   const entries = competenciaIndex[activeCompRubro] || [];
   document.getElementById('counter').textContent =
     entries.length + (entries.length===1 ? " empresa mapeada en " : " empresas compiten en ") + activeCompRubro;
 
+  // Leyenda: color = grupo familiar; independientes en tono apagado con borde punteado
+  const gruposAqui = [...new Map(entries.filter(l=>l.source==='grupo').map(l=>[l.grupo.grupo, l])).values()];
+  const legendItems = gruposAqui.map(l=>({label:l.grupo.grupo, color:l.color, kind:'round'}));
+  if(entries.some(l=>l.source==='independiente')){
+    if(legendItems.length) legendItems.push({kind:'sep'});
+    legendItems.push({label:'Independiente / multinacional', color:'#7C8FA6', kind:'indep'});
+  }
+  renderLegend('svg-comp', 'Color = grupo', legendItems);
+
   const cx = width/2, cy = height/2;
-  // Reservamos margen fijo para que las etiquetas (que se extienden más
-  // allá del nodo) no queden cortadas por el borde del SVG.
-  const labelMargin = 62;
-  const outerOrbit = Math.max(50, Math.min(width,height)/2 - labelMargin);
-  const innerOrbit = outerOrbit*0.6;
+  const n = entries.length;
+  // Etiquetas RADIALES (cada nombre sale hacia afuera, como los rayos de una
+  // rueda). Así nunca se pisan entre sí, aunque haya 17 empresas en un rubro.
+  // Se reserva el espacio exterior según el tamaño de pantalla.
+  const minSide = Math.min(width, height);
+  const labelMargin = Math.max(70, Math.min(140, minSide*0.27));
+  const orbit = Math.max(48, minSide/2 - labelMargin);
+  const r = Math.max(9, Math.min(22, (2*Math.PI*orbit/Math.max(n,1))*0.32));
+  const labelSize = minSide < 420 ? 10 : 11;
+  const maxChars = Math.max(10, Math.floor((labelMargin - 12) / (labelSize*0.56)));
   const g = gCompZoom;
 
-  g.append("circle").attr("class","orbit-ring").attr("cx",cx).attr("cy",cy).attr("r",outerOrbit);
-  g.append("circle").attr("class","orbit-ring").attr("cx",cx).attr("cy",cy).attr("r",innerOrbit);
+  g.append("circle").attr("class","orbit-ring").attr("cx",cx).attr("cy",cy).attr("r",orbit);
 
-  legendComp.attr("transform",`translate(14,${height-38})`);
-
-  g.append("circle").attr("cx",cx).attr("cy",cy).attr("r",30).attr("fill","#0F2C3F").attr("stroke","#FDD64C").attr("stroke-width",1.5);
+  g.append("circle").attr("cx",cx).attr("cy",cy).attr("r",Math.min(34, orbit*0.45)).attr("fill","#0F2C3F").attr("stroke","#FDD64C").attr("stroke-width",1.5);
   g.append("text").attr("class","orbit-center-label").attr("x",cx).attr("y",cy+4).style("font-size","11px")
-    .text(activeCompRubro.length>16 ? activeCompRubro.slice(0,15)+"…" : activeCompRubro);
+    .text(activeCompRubro.length>16 ? activeCompRubro.slice(0,15)+"…" : activeCompRubro)
+    .append("title").text(activeCompRubro);
 
-  if(entries.length===0){
-    g.append("text").attr("class","orbit-hint").attr("x",cx).attr("y",cy+innerOrbit+24).text("Sin datos para este rubro");
+  if(n===0){
+    g.append("text").attr("class","orbit-hint").attr("x",cx).attr("y",cy+orbit+24).text("Sin datos para este rubro");
     return;
   }
-  if(entries.length===1){
+  if(n===1){
     g.append("text").attr("class","orbit-hint").attr("x",cx).attr("y",height-16).text("Única empresa mapeada en este rubro hasta ahora");
   }
 
-  // Con muchas empresas en un mismo rubro, un solo anillo satura las etiquetas
-  // (se solapan entre sí). A partir de 9 empresas se reparten en dos anillos.
-  const n = entries.length;
-  const useTwoRings = n > 8;
-  const outerEntries = useTwoRings ? entries.slice(0, Math.ceil(n/2)) : entries;
-  const innerEntries = useTwoRings ? entries.slice(Math.ceil(n/2)) : [];
-  const r = n > 14 ? 19 : n > 8 ? 22 : 24;
-  const labelSize = n > 14 ? 9 : 10.5;
+  const trunc = (t, k)=> t.length>k ? t.slice(0,k-1)+"…" : t;
+  entries.forEach((leaf,i)=>{
+    const angle = (i/n)*2*Math.PI - Math.PI/2;
+    const x = cx + orbit*Math.cos(angle);
+    const y = cy + orbit*Math.sin(angle);
+    const deg = angle*180/Math.PI;
+    const leftSide = Math.cos(angle) < -1e-6;
+    const grupoTxt = leaf.source==='grupo' ? leaf.grupo.grupo.replace('Grupo ','') : 'Independiente';
 
-  function placeRing(ringEntries, orbit, angleOffset){
-    const m = ringEntries.length;
-    ringEntries.forEach((leaf,i)=>{
-      const angle = (i/m)*2*Math.PI - Math.PI/2 + angleOffset;
-      const x = cx + orbit*Math.cos(angle);
-      const y = cy + orbit*Math.sin(angle);
-      const labelAbove = i%2===0;
+    const node = g.append("g").attr("class","orbit-node").attr("transform",`translate(${x},${y})`)
+      .datum(leaf).on("click", ()=>openLeafPanel(leaf));
+    makeKeyboardable(node, ()=> leaf.name + ', ' + (leaf.source==='grupo' ? 'de ' + leaf.grupo.grupo : 'independiente') + (leaf.badge ? ', ' + BADGE_LABEL[leaf.badge] : '') + '. Abrir detalle', ()=>openLeafPanel(leaf));
 
-      const node = g.append("g").attr("class","orbit-node").attr("transform",`translate(${x},${y})`)
-        .on("click", ()=>openLeafPanel(leaf));
+    node.append("title").text(leaf.name + ' · ' + (leaf.source==='grupo' ? leaf.grupo.grupo : 'Independiente'));
+    node.append("circle").attr("r", r).attr("fill", leaf.color).attr("opacity", leaf.source==='independiente' ? 0.55 : 0.92)
+      .attr("stroke", leaf.source==='independiente' ? "#E7EDEC" : "#071822")
+      .attr("stroke-width", leaf.source==='independiente' ? 1 : 2)
+      .attr("stroke-dasharray", leaf.source==='independiente' ? "2 2" : "none");
+    if(leaf.badge) appendBadgeIcon(node, leaf.badge, r*0.72, -r*0.72, Math.max(11, r*0.75));
 
-      node.append("title").text(leaf.name + ' · ' + (leaf.source==='grupo' ? leaf.grupo.grupo : 'Independiente'));
-      node.append("circle").attr("r", r).attr("fill", leaf.color).attr("opacity", leaf.source==='independiente' ? 0.55 : 0.92)
-        .attr("stroke", leaf.source==='independiente' ? "#E7EDEC" : "none")
-        .attr("stroke-width", leaf.source==='independiente' ? 1 : 0)
-        .attr("stroke-dasharray", leaf.source==='independiente' ? "2 2" : "none");
-      node.append("text").attr("class","orbit-label").attr("y", labelAbove ? -r-8 : r+13).style("font-size",labelSize+"px")
-        .text(leaf.name.length>22 ? leaf.name.slice(0,21)+"…" : leaf.name);
-      node.append("text").attr("class","orbit-sub").attr("y", 4).style("font-size","8.5px")
-        .text(leaf.source==='grupo' ? leaf.grupo.grupo.replace('Grupo ','') : 'Independiente');
-      if(leaf.badge){
-        node.append("text").attr("y", labelAbove ? r+13 : -r-8).attr("text-anchor","middle").style("font-size","10px")
-          .text(leaf.badge==='gptw' ? '💚' : '🏆');
-      }
-    });
-  }
-
-  placeRing(outerEntries, outerOrbit, 0);
-  if(innerEntries.length) placeRing(innerEntries, innerOrbit, Math.PI/innerEntries.length);
+    // etiqueta rotada en la dirección del rayo; en la mitad izquierda se
+    // gira 180° para que no quede cabeza abajo
+    const lab = node.append("g").attr("transform", `rotate(${leftSide ? deg+180 : deg})`);
+    const off = (leftSide ? -1 : 1) * (r + 6);
+    const anchor = leftSide ? "end" : "start";
+    lab.append("text").attr("class","orbit-label").attr("x", off).attr("y", -1)
+      .style("text-anchor", anchor).style("font-size", labelSize+"px")
+      .text(trunc(leaf.name, maxChars));
+    lab.append("text").attr("class","orbit-sub").attr("x", off).attr("y", labelSize)
+      .style("text-anchor", anchor).style("font-size", (labelSize-2)+"px")
+      .text(trunc(grupoTxt, maxChars+4));
+  });
 }
 
 /* =========================================================================
@@ -768,7 +1052,7 @@ function renderCompetencia(){
 function renderResumen(){
   document.getElementById('counter').textContent = data.length + " grupos mapeados";
   const el = document.getElementById('resumen-scroll');
-  el.innerHTML = "";
+  el.replaceChildren();
 
   const totalEmpresas = data.reduce((a,g)=>a+g.empresas.length,0);
   // M&A activo: flag curado en Supabase (market_groups.ma_reciente), no búsqueda de palabras en la nota.
@@ -778,47 +1062,48 @@ function renderResumen(){
   const conM_A = maDisponible ? gruposM_A.length : '—';
   const maTitle = maDisponible
     ? (gruposM_A.map(g=>g.grupo).join(' · ') || 'Ninguno')
-    : 'Pendiente: aplicar supabase_add_ma_flag.sql en Supabase';
+    : 'Pendiente: aplicar supabase/migrations/20261217224622_add_ma_flag.sql en Supabase';
   const conAlerta = data.filter(g=> (g.notaRRHH||"").includes("⚠️")).length;
 
-  const grid = document.createElement('div');
-  grid.className = 'rs-stat-grid';
-  grid.innerHTML = `
-    <div class="rs-stat"><div class="rs-stat-value">${data.length}</div><div class="rs-stat-label">Grupos mapeados</div></div>
-    <div class="rs-stat"><div class="rs-stat-value">${totalEmpresas}</div><div class="rs-stat-label">Empresas identificadas</div></div>
-    <div class="rs-stat" title="${maTitle}"><div class="rs-stat-value">${conM_A}</div><div class="rs-stat-label">Con M&A reciente (2023+)</div></div>
-    <div class="rs-stat"><div class="rs-stat-value">${conAlerta}</div><div class="rs-stat-label">Con alerta de due diligence</div></div>`;
-  el.appendChild(grid);
+  const stat = (value, label, title)=>{
+    const s = h('div','rs-stat', h('div','rs-stat-value', value), h('div','rs-stat-label', label));
+    if(title) s.title = title;
+    return s;
+  };
+  el.appendChild(h('div','rs-stat-grid',
+    stat(data.length, 'Grupos mapeados'),
+    stat(totalEmpresas, 'Empresas identificadas'),
+    stat(conM_A, 'Con M&A reciente (2023+)', maTitle),
+    stat(conAlerta, 'Con alerta de due diligence')));
   // fila "para revisar": se completa en renderResumenCalidad
-  const quick = domEl('div','rs-stat-grid three');
+  const quick = h('div','rs-stat-grid three');
   el.appendChild(quick);
+
+  const avisoRubros = avisoTaxonomia();
+  if(avisoRubros) el.appendChild(avisoRubros);
 
   // distribución por rubro principal (conteo de empresas por rubro de nivel grupo)
   const secTitle = document.createElement('div');
   secTitle.className = 'mg-section-title'; secTitle.textContent = 'Empresas por sector (nivel empresa)';
   el.appendChild(secTitle);
   const secCounts = {};
-  data.forEach(g=> g.empresas.forEach(e=>{ secCounts[e.rubro] = (secCounts[e.rubro]||0)+1; }));
+  data.forEach(g=> g.empresas.forEach(e=>{ const k = canonOf(e.rubro); secCounts[k] = (secCounts[k]||0)+1; }));
   const secArr = Object.entries(secCounts).sort((a,b)=>b[1]-a[1]).slice(0,10);
   const maxCount = secArr.length ? secArr[0][1] : 1;
   secArr.forEach(([sector,count])=>{
-    const row = document.createElement('div'); row.className='rs-sector-row';
-    row.innerHTML = `<div class="rs-sector-name">${sector}</div>
-      <div class="rs-sector-track"><div class="rs-sector-fill" style="width:${(count/maxCount*100)}%;background:${grupoColorList[0]}"></div></div>
-      <div class="rs-sector-count">${count}</div>`;
-    el.appendChild(row);
+    el.appendChild(sectorRow(sector, count/maxCount*100, grupoColorList[0], count));
   });
 
   // ranking de grupos por cantidad de empresas mapeadas
   const rankTitle = document.createElement('div');
   rankTitle.className = 'mg-section-title'; rankTitle.textContent = 'Grupos por empresas mapeadas';
   el.appendChild(rankTitle);
+  const maxEmpresas = Math.max(1, ...data.map(x=>x.empresas.length));
   [...data].sort((a,b)=>b.empresas.length-a.empresas.length).forEach(g=>{
-    const row = document.createElement('div'); row.className='rs-sector-row clickable';
-    row.innerHTML = `<div class="rs-sector-name">${g.grupo.replace('Grupo ','')}</div>
-      <div class="rs-sector-track"><div class="rs-sector-fill" style="width:${(g.empresas.length/Math.max(...data.map(x=>x.empresas.length))*100)}%;background:${grupoColor(g.grupo)}"></div></div>
-      <div class="rs-sector-count">${g.empresas.length}</div>`;
+    const row = sectorRow(g.grupo.replace('Grupo ',''), g.empresas.length/maxEmpresas*100, grupoColor(g.grupo), g.empresas.length);
+    row.classList.add('clickable');
     row.addEventListener('click', ()=>openPanel(g));
+    makeClickable(row, g.grupo + ', ' + g.empresas.length + ' empresas mapeadas. Abrir detalle', ()=>openPanel(g));
     el.appendChild(row);
   });
 
@@ -832,7 +1117,9 @@ function renderResumenCalidad(el, quick){
     const c = domEl('div','rs-stat go');
     c.appendChild(domEl('div','rs-stat-value', String(value)));
     c.appendChild(domEl('div','rs-stat-label', label));
-    c.addEventListener('click', ()=> target.scrollIntoView({behavior:'smooth', block:'start'}));
+    const go = ()=> target.scrollIntoView({behavior:'smooth', block:'start'});
+    c.addEventListener('click', go);
+    makeClickable(c, label + ': ' + value + '. Ir a la sección', go);
     quick.appendChild(c);
   };
   // 1) Propuestas pendientes
@@ -843,7 +1130,7 @@ function renderResumenCalidad(el, quick){
   } else if(!pendingProposals.count){
     el.appendChild(domEl('div','rs-help','No hay propuestas esperando revisión.'));
   } else {
-    el.appendChild(domEl('div','rs-help', pendingProposals.count + (pendingProposals.count===1?' propuesta espera':' propuestas esperan') +
+    el.appendChild(domEl('div','rs-help', (pendingProposals.capped ? 'Más de ' : '') + pendingProposals.count + (pendingProposals.count===1?' propuesta espera':' propuestas esperan') +
       ' revisión. Se aprueban o rechazan en Supabase (Table Editor → market_update_proposals → columna status).' +
       (pendingProposals.count > pendingProposals.items.length ? ' Abajo, las ' + pendingProposals.items.length + ' más recientes.' : '')));
     pendingProposals.items.forEach(pr=>{
@@ -904,10 +1191,11 @@ function renderResumenCalidad(el, quick){
   }
   el.appendChild(chips);
 
-  quickStat(pendingProposals.error ? '⚠️' : (pendingProposals.count || 0), 'Propuestas por revisar', secProp);
+  quickStat(pendingProposals.error ? '⚠️' : ((pendingProposals.count || 0) + (pendingProposals.capped ? '+' : '')), 'Propuestas por revisar', secProp);
   quickStat(pendientesVerif, 'Datos viejos o sin verificar', secVer);
   quickStat(solos.length, 'Rubros con 1 sola empresa', secSolo);
 }
+
 
 /* =========================================================================
    TAB 4 — Personas (directorio para armar ternas)
@@ -931,12 +1219,12 @@ const ppNoFam = document.getElementById('pp-nofam');
 
 function fillPersonasFilters(){
   const opt = (sel, value, text)=>{ const o=document.createElement('option'); o.value=value; o.textContent=text; sel.appendChild(o); return o; };
-  ppNivel.innerHTML=''; ppRubro.innerHTML=''; ppEmpresa.innerHTML='';
+  ppNivel.replaceChildren(); ppRubro.replaceChildren(); ppEmpresa.replaceChildren();
   opt(ppNivel,'','Cualquier nivel');
   const niveles = new Set(peoplePositions.map(p=>p.cargo_nivel).filter(Boolean));
   NIVEL_ORDER.filter(n=>niveles.has(n)).forEach(n=>opt(ppNivel,n,NIVEL_LABEL[n]));
   opt(ppRubro,'','Cualquier rubro');
-  [...new Set(peoplePositions.map(p=>p.rubro).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'))
+  [...new Set(peoplePositions.map(p=>p.rubro).filter(Boolean).map(canonOf))].sort((a,b)=>a.localeCompare(b,'es'))
     .forEach(r=>opt(ppRubro,r,r));
   opt(ppEmpresa,'','Cualquier empresa o grupo');
   const og1 = document.createElement('optgroup'); og1.label='Grupos';
@@ -956,14 +1244,14 @@ function filteredPositions(){
     if(ppActual.checked && !p.actual) return false;
     if(ppNoFam.checked && p.es_familia_propietaria) return false;
     if(nivel && p.cargo_nivel!==nivel) return false;
-    if(rubro && p.rubro!==rubro) return false;
+    if(rubro && canonOf(p.rubro)!==rubro) return false;
     if(emp){
       if(emp.startsWith('g:') && p.grupo!==emp.slice(2)) return false;
       if(emp.startsWith('e:') && p.empresa!==emp.slice(2)) return false;
     }
     if(verif && freshness(p.verificado_at).key!==verif) return false;
     if(q){
-      const hay = normTxt([p.nombre,p.cargo,p.empresa,p.grupo,p.rubro].filter(Boolean).join(' '));
+      const hay = normTxt([p.nombre,p.cargo,p.empresa,p.grupo,p.rubro,canonOf(p.rubro)].filter(Boolean).join(' '));
       if(!hay.includes(q)) return false;
     }
     return true;
@@ -980,12 +1268,12 @@ function positionRow(p, opts={}){
   const leaf = p.empresa ? leafByName.get(p.empresa) : null;
   const grp = p.grupo ? groupByName.get(p.grupo) : null;
   if(p.empresa && p.empresa!==p.grupo){
-    if(leaf){ const a=domEl('span','lnk',p.empresa); a.addEventListener('click',e=>{e.stopPropagation(); openLeafPanel(leaf);}); where.appendChild(a); }
+    if(leaf){ const a=domEl('span','lnk',p.empresa); a.addEventListener('click',e=>{e.stopPropagation(); openLeafPanel(leaf);}); makeClickable(a, 'Abrir ficha de ' + p.empresa, ()=>openLeafPanel(leaf)); where.appendChild(a); }
     else where.appendChild(document.createTextNode(p.empresa));
   }
   if(p.grupo && !opts.hideGroup){
     if(where.childNodes.length) where.appendChild(document.createTextNode(' · '));
-    if(grp){ const a=domEl('span','lnk',p.grupo); a.addEventListener('click',e=>{e.stopPropagation(); openPanel(grp);}); where.appendChild(a); }
+    if(grp){ const a=domEl('span','lnk',p.grupo); a.addEventListener('click',e=>{e.stopPropagation(); openPanel(grp);}); makeClickable(a, 'Abrir ficha de ' + p.grupo, ()=>openPanel(grp)); where.appendChild(a); }
     else where.appendChild(document.createTextNode(p.grupo));
   }
   if(p.rubro && !opts.hideRubro) where.appendChild(document.createTextNode((where.childNodes.length?' · ':'') + p.rubro));
@@ -1023,7 +1311,7 @@ function groupByPerson(rows){
 
 function renderPersonas(){
   const el = document.getElementById('personas-scroll');
-  el.innerHTML = "";
+  el.replaceChildren();
   if(peopleError){
     el.appendChild(domEl('div','mg-caveat','⚠️ No se pudo cargar la tabla de personas desde Supabase. Detalle: ' + peopleError));
     document.getElementById('counter').textContent = 'Personas: error al cargar';
@@ -1063,6 +1351,7 @@ document.getElementById('pp-csv').addEventListener('click', ()=>{
   URL.revokeObjectURL(url);
 });
 
+
 /* =========================================================================
    EXPORTAR DATASET COMPLETO A JSON
    ========================================================================= */
@@ -1088,10 +1377,10 @@ let zonalZones = ["todas"];
 const chipRowZonal = document.getElementById('chipRowZonal');
 let activeZone = "todas";
 chipRowZonal.addEventListener('click', e=>{
-  if(!e.target.classList.contains('chip')) return;
-  chipRowZonal.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
-  e.target.classList.add('active');
-  activeZone = e.target.dataset.zone;
+  const chip = e.target.closest('.chip'); if(!chip) return;
+  activateChip(chipRowZonal, chip);
+  activeZone = chip.dataset.zone;
+  svgZonal.call(zoomZonal.transform, d3.zoomIdentity);
   renderZonal();
 });
 
@@ -1103,64 +1392,93 @@ const zoomZonal = d3.zoom().scaleExtent([0.5, 4]).on("zoom", (event)=>{
   gZonalZoom.attr("transform", event.transform);
 });
 svgZonal.call(zoomZonal).on("dblclick.zoom", null);
+setupZoomControls('svg-zonal', svgZonal, zoomZonal);
 
 function renderZonal(){
   const width = stageZonalEl.clientWidth, height = stageZonalEl.clientHeight;
   if(width < 4 || height < 4) return;
   svgZonal.attr("viewBox",[0,0,width,height]);
   gZonalZoom.selectAll("*").remove();
-  svgZonal.call(zoomZonal.transform, d3.zoomIdentity);
 
   const filtered = activeZone==="todas" ? zonalLeaves : zonalLeaves.filter(l=>l.zone===activeZone);
   document.getElementById('counter').textContent = filtered.length + " empresas en el mapa zonal";
 
+  // Color de cada celda: con "Todas las zonas" = color de su ZONA (es lo que
+  // se compara en esa vista); dentro de una zona = color de su GRUPO.
+  // Las independientes siempre en tono apagado + borde punteado (no depende solo del color).
+  const byZone = activeZone==="todas";
+  const cellColor = l=> byZone ? (zoneColors[l.zone] || '#5B6B7C') : l.color;
+
   const zonesUsed = [...new Set(filtered.map(l=>l.zone))];
+  if(byZone){
+    renderLegend('svg-zonal', 'Color = zona de mercado', zonesUsed.map(z=>({label:z, color:zoneColors[z]||'#5B6B7C'}))
+      .concat([{kind:'sep'}, {label:'Tenue y punteado = independiente', color:'#7C8FA6', kind:'indep'}]));
+  } else {
+    const gruposAqui = [...new Map(filtered.filter(l=>l.source==='grupo').map(l=>[l.grupo.grupo, l])).values()];
+    const items = gruposAqui.map(l=>({label:l.grupo.grupo, color:l.color}));
+    if(filtered.some(l=>l.source==='independiente')){
+      if(items.length) items.push({kind:'sep'});
+      items.push({label:'Independiente / multinacional', color:mutedZoneColor(activeZone), kind:'indep'});
+    }
+    renderLegend('svg-zonal', 'Color = grupo', items);
+  }
+
   const root = d3.hierarchy({name:"root", children: zonesUsed.map(z=>({
       name:z, children: filtered.filter(l=>l.zone===z)
     }))})
     .sum(d=> d.children ? 0 : 1)
     .sort((a,b)=>b.value-a.value);
 
-  d3.treemap().tile(d3.treemapSquarify.ratio(1)).size([width,height]).paddingOuter(3).paddingTop(activeZone==="todas"?20:4).paddingInner(2)(root);
+  d3.treemap().tile(d3.treemapSquarify.ratio(1)).size([width,height]).paddingOuter(3).paddingTop(byZone?20:4).paddingInner(2)(root);
 
   const g = gZonalZoom;
 
   // fondo + etiqueta de cada zona (solo si se ven varias zonas)
-  if(activeZone==="todas"){
+  if(byZone){
     g.selectAll("rect.zone-bg").data(root.children).join("rect")
       .attr("x",d=>d.x0).attr("y",d=>d.y0).attr("width",d=>d.x1-d.x0).attr("height",d=>d.y1-d.y0)
       .attr("fill", d=>zoneColors[d.data.name]||"#5B6B7C").attr("opacity",0.14);
     g.selectAll("text.zone-label").data(root.children).join("text")
       .attr("class","zn-zone-label").attr("x",d=>d.x0+6).attr("y",d=>d.y0+14)
-      .style("font-size","10.5px").text(d=> d.data.name + " (" + d.children.length + ")");
+      .style("font-size","10.5px").text(d=>{
+        const full = d.data.name + " (" + d.children.length + ")";
+        const maxC = Math.floor((d.x1-d.x0-10)/6);
+        return full.length>maxC ? (maxC>4 ? full.slice(0,maxC-1)+"…" : "") : full;
+      });
   }
 
   const leaf = g.selectAll("g.zn-leaf").data(root.leaves()).join("g")
     .attr("class","zn-leaf").attr("transform",d=>`translate(${d.x0},${d.y0})`)
     .style("cursor","pointer").on("click",(event,d)=>openLeafPanel(d.data));
+  makeKeyboardable(leaf, d=> d.data.name + ', ' + d.data.zone + ', ' + (d.data.source==='grupo' ? 'de ' + d.data.grupo.grupo : 'independiente') + (d.data.badge ? ', ' + BADGE_LABEL[d.data.badge] : '') + '. Abrir detalle', d=>openLeafPanel(d.data));
 
   leaf.append("title").text(d=> d.data.name + ' · ' + (d.data.source==='grupo' ? d.data.grupo.grupo : 'Independiente'));
 
   leaf.append("rect").attr("class","zn-cell")
     .attr("width",d=>Math.max(0,d.x1-d.x0)).attr("height",d=>Math.max(0,d.y1-d.y0))
-    .attr("fill",d=>d.data.color).attr("opacity",d=> d.data.source==='independiente' ? 0.55 : 0.9);
+    .attr("fill",d=>cellColor(d.data)).attr("opacity",d=> d.data.source==='independiente' ? 0.5 : 0.9)
+    .attr("stroke-dasharray", d=> d.data.source==='independiente' ? "3 2" : null)
+    .style("stroke", d=> d.data.source==='independiente' ? "rgba(231,237,236,0.55)" : null)
+    .style("stroke-width", d=> d.data.source==='independiente' ? "1px" : null);
+
+  // con tono apagado, el texto va claro para que se lea
+  const textFill = d=> d.data.source==='independiente' ? 'var(--paper)' : null;
 
   leaf.filter(d=> (d.x1-d.x0)>30 && (d.y1-d.y0)>14).append("text")
-    .attr("class","zn-label").attr("x",4).attr("y",13)
+    .attr("class","zn-label").attr("x",4).attr("y",13).style("fill", textFill)
     .style("font-size", d=> Math.min(13, Math.max(7.5,(d.x1-d.x0)/7.5))+"px")
     .text(d=>{
-      const w = d.x1-d.x0, maxChars = Math.floor(w/5.3);
+      const w = d.x1-d.x0 - (d.data.badge ? 14 : 0), maxChars = Math.floor(w/5.3);
       return d.data.name.length>maxChars ? d.data.name.slice(0,maxChars-1)+"…" : d.data.name;
     });
 
   leaf.filter(d=> (d.y1-d.y0)>30 && (d.x1-d.x0)>60).append("text")
-    .attr("class","zn-sub").attr("x",5).attr("y",27)
+    .attr("class","zn-sub").attr("x",5).attr("y",27).style("fill", textFill)
     .style("font-size","8.5px")
     .text(d=> d.data.source==='grupo' ? d.data.grupo.grupo.replace('Grupo ','') : 'Independiente');
 
-  leaf.filter(d=>d.data.badge && (d.x1-d.x0)>30 && (d.y1-d.y0)>20).append("text")
-    .attr("x",d=>d.x1-d.x0-14).attr("y",13).style("font-size","11px")
-    .text(d=> d.data.badge==='gptw' ? '💚' : '🏆');
+  leaf.filter(d=>d.data.badge && (d.x1-d.x0)>30 && (d.y1-d.y0)>20)
+    .each(function(d){ appendBadgeIcon(d3.select(this), d.data.badge, d.x1-d.x0-9, 10, 12); });
 }
 
 /* Ficha de empresa (de grupo o independiente). Todo es navegable: grupo,
@@ -1168,10 +1486,11 @@ function renderZonal(){
 function companyRow(leaf, subText){
   const div = domEl('div','empresa link');
   const nm = domEl('div','empresa-nombre', leaf.name);
-  if(leaf.badge) nm.insertAdjacentHTML('beforeend', badgeHtml(leaf.badge));
+  const bd = badgeEl(leaf.badge); if(bd) nm.appendChild(bd);
   div.appendChild(nm);
   div.appendChild(domEl('div','empresa-rubro', subText));
   div.addEventListener('click', ()=>openLeafPanel(leaf));
+  makeClickable(div, leaf.name + '. Abrir ficha', ()=>openLeafPanel(leaf));
   return div;
 }
 function appendPeopleSection(container, rows, title){
@@ -1182,17 +1501,18 @@ function appendPeopleSection(container, rows, title){
 function openLeafPanel(leaf){
   document.getElementById('p-eyebrow').textContent = leaf.source==='grupo' ? 'Empresa · parte de un grupo' : 'Empresa independiente';
   document.getElementById('p-nombre').textContent = leaf.name;
-  document.getElementById('p-rubro').textContent = leaf.rubro;
-  document.getElementById('p-rubro').style.borderColor = zoneColors[leaf.zone] || '#5B6B7C';
+  document.getElementById('p-rubro').textContent = !isClasificado(leaf.rubro) ? leaf.rubro + ' · ' + SIN_CLASIFICAR
+    : (leaf.canon !== leaf.rubro ? leaf.rubro + ' · mercado: ' + leaf.canon : leaf.rubro);
+  document.getElementById('p-rubro').style.borderColor = zoneColors[leaf.zone] || SIN_CLASIFICAR_COLOR;
   sourceLine(leaf.fuente, leaf.fuente_url, leaf.verificado_at, document.getElementById('p-src'));
 
   const statsEl = document.getElementById('p-stats');
   const lideresWrap = document.getElementById('p-lideres-wrap');
   const notaEl = document.getElementById('p-nota');
   const empresasEl = document.getElementById('p-empresas');
-  empresasEl.innerHTML = "";
+  empresasEl.replaceChildren();
 
-  const badgeTxt = leaf.badge ? (leaf.badge==='gptw' ? '💚 Reconocida como Great Place to Work.' : '🏆 Reconocida en rankings de Top of Mind.') : '';
+  const badgeTxt = leaf.badge ? (leaf.badge==='gptw' ? 'Reconocida como Great Place to Work.' : 'Reconocida en rankings de Top of Mind.') : '';
 
   if(leaf.source==='grupo'){
     const g = leaf.grupo;
@@ -1207,6 +1527,7 @@ function openLeafPanel(leaf){
     lid.textContent = '';
     const gl = domEl('span','p-grupo-link', g.grupo);
     gl.addEventListener('click', ()=>openPanel(g));
+    makeClickable(gl, 'Abrir ficha de ' + g.grupo, ()=>openPanel(g));
     lid.appendChild(gl);
     if(g.liderazgo) lid.appendChild(document.createTextNode(' — ' + g.liderazgo));
     notaEl.textContent = (g.notaRRHH || ('Empresa de ' + g.grupo + '.')) + (badgeTxt ? ' ' + badgeTxt : '');
@@ -1224,18 +1545,22 @@ function openLeafPanel(leaf){
   appendPeopleSection(empresasEl, peoplePositions.filter(p=>p.empresa===leaf.name), 'Personas en esta empresa');
 
   // Quién más compite en el mismo rubro exacto — siempre visible, con o sin resultados
-  const competitors = allLeaves.filter(l=> l.rubro===leaf.rubro && l.name!==leaf.name);
+  // por rubro UNIFICADO (igual que la vista Competencia)
+  const compKey = isClasificado(leaf.rubro) ? leaf.canon : SIN_CLASIFICAR + ': ' + leaf.rubro;
+  const competitors = (competenciaIndex[compKey] || []).filter(l=> l.name!==leaf.name);
   const t2 = domEl('div','mg-section-title', competitors.length ? ('Compite con (' + competitors.length + ')') : 'Competencia en este rubro');
   empresasEl.appendChild(t2);
   if(competitors.length){
     competitors.forEach(c=> empresasEl.appendChild(companyRow(c, c.source==='grupo'? c.grupo.grupo : 'Independiente')));
     const all = domEl('div','empresa link');
-    all.appendChild(domEl('div','empresa-rubro','Ver el mapa de competencia de "' + leaf.rubro + '"'));
-    all.addEventListener('click', ()=>{ setRoute('#competencia/' + encodeURIComponent(leaf.rubro)); applyRoute(); });
+    all.appendChild(domEl('div','empresa-rubro','Ver el mapa de competencia de "' + compKey + '"'));
+    const goComp = ()=>{ setRoute('#competencia/' + encodeURIComponent(compKey)); applyRoute(); };
+    all.addEventListener('click', goComp);
+    makeClickable(all, 'Ver el mapa de competencia de ' + compKey, goComp);
     empresasEl.appendChild(all);
   } else {
     const div = domEl('div','empresa');
-    div.appendChild(domEl('div','empresa-rubro','No mapeamos todavía otra empresa en "' + leaf.rubro + '" — puede ser una categoría muy específica o un hueco de investigación pendiente.'));
+    div.appendChild(domEl('div','empresa-rubro','No mapeamos todavía otra empresa en "' + leaf.canon + '" — puede ser una categoría muy específica o un hueco de investigación pendiente.'));
     empresasEl.appendChild(div);
   }
 
@@ -1248,20 +1573,49 @@ function openLeafPanel(leaf){
   }
 
   setRoute('#empresa/' + encodeURIComponent(leaf.name));
-  panel.scrollTop = 0;
-  panel.classList.add('open'); overlay.classList.add('open');
+  showPanel();
 }
 
-function badgeHtml(badge){
-  if(badge==='gptw') return '<span class="badge badge-gptw">💚 GPTW</span>';
-  if(badge==='topofmind') return '<span class="badge badge-topofmind">🏆 Top of Mind</span>';
-  return '';
+
+/* Aviso visible si hay rubros sin clasificar o si la tabla no cargó */
+function avisoTaxonomia(){
+  if(taxonomiaError){
+    return h('div','mg-caveat aviso-rubros',
+      '⚠️ No se pudo cargar la tabla de rubros (market_rubros): ' + taxonomiaError +
+      '. Todos los rubros se muestran como "' + SIN_CLASIFICAR + '". Falta aplicar supabase/migrations/20261218120000_rubros_taxonomia.sql en Supabase.');
+  }
+  const usados = new Set([...data.map(g=>g.rubro), ...allLeaves.map(l=>l.rubro)]);
+  const faltan = [...usados].filter(r=> r && !isClasificado(r)).sort();
+  if(!faltan.length) return null;
+  return h('div','mg-caveat aviso-rubros',
+    '⚠️ ' + faltan.length + (faltan.length===1 ? ' rubro sin clasificar' : ' rubros sin clasificar') +
+    ' (se ven en rojo en el mapa): ' + faltan.join(' · ') +
+    '. Para clasificarlos, agregá una fila por cada uno en la tabla market_rubros de Supabase.');
+}
+
+function badgeEl(badge){
+  if(badge!=='gptw' && badge!=='topofmind') return null;
+  // ícono SVG fijo (no viene de la base de datos) + texto seguro
+  const tpl = document.createElement('template');
+  tpl.innerHTML = iconSvg(badge);
+  const b = h('span','badge badge-'+badge, tpl.content.firstChild, badge==='gptw' ? ' GPTW' : ' Top of Mind');
+  b.title = BADGE_LABEL[badge];
+  return b;
+}
+function empresaRow(nombre, badge, sub){
+  return h('div','empresa', h('div','empresa-nombre', nombre, badgeEl(badge)), h('div','empresa-rubro', sub));
+}
+function sectorRow(name, pct, color, count){
+  const fill = h('div','rs-sector-fill');
+  fill.style.width = pct + '%';
+  fill.style.background = color;
+  return h('div','rs-sector-row', h('div','rs-sector-name', name), h('div','rs-sector-track', fill), h('div','rs-sector-count', count));
 }
 
 function renderPanorama(){
   document.getElementById('counter').textContent = "Actores independientes del mercado";
   const el = document.getElementById('panorama-scroll');
-  el.innerHTML = "";
+  el.replaceChildren();
   const intro = document.createElement('div');
   intro.className = 'mg-caveat';
   intro.textContent = "Estas empresas NO pertenecen a los grupos familiares mapeados en las otras pestañas — se listan acá para completar el panorama competitivo de cada rubro. Lista no exhaustiva.";
@@ -1270,9 +1624,7 @@ function renderPanorama(){
     const t = document.createElement('div'); t.className='mg-section-title'; t.textContent = sec.rubro;
     el.appendChild(t);
     sec.items.forEach(it=>{
-      const c = document.createElement('div'); c.className='pn-card';
-      c.innerHTML = `<div class="pn-nombre">${it.nombre}${badgeHtml(it.badge)}</div><div class="pn-nota">${it.nota}</div>`;
-      el.appendChild(c);
+      el.appendChild(h('div','pn-card', h('div','pn-nombre', it.nombre, badgeEl(it.badge)), h('div','pn-nota', it.nota || '')));
     });
   });
 }
@@ -1310,7 +1662,7 @@ function freshChip(dateStr){
 }
 function sourceLine(fuente, url, verificado_at, target){
   const line = target || domEl('div','src-line');
-  line.innerHTML = '';
+  line.replaceChildren();
   line.appendChild(freshChip(verificado_at));
   const u = safeUrl(url);
   if(fuente || u){
@@ -1343,7 +1695,7 @@ function setRoute(hash, replace){
   try { history[replace ? 'replaceState' : 'pushState'](null, '', hash); } catch(e){ /* visor embebido sin history */ }
 }
 function applyRoute(){
-  if(!dataReady) return;
+  if(!data.length) return;
   const raw = location.hash.replace(/^#/, '');
   const i = raw.indexOf('/');
   const kind = i<0 ? raw : raw.slice(0,i);
@@ -1375,17 +1727,15 @@ function applyRoute(){
 }
 function showRouteMiss(tipo, nombre){
   // El enlace apunta a algo que ya no existe (renombrado o borrado): avisar, no fallar en silencio.
-  const c = document.getElementById('counter');
-  c.textContent = 'Enlace roto: no encontramos ' + tipo + ' "' + nombre + '"';
+  toast('Enlace roto: no encontramos ' + tipo + ' "' + nombre + '". Puede que se haya renombrado.');
 }
 window.addEventListener('popstate', applyRoute);
 window.addEventListener('hashchange', applyRoute);
 
 document.getElementById('p-share').addEventListener('click', async (e)=>{
   const btn = e.currentTarget;
-  try { await navigator.clipboard.writeText(location.href); btn.textContent = '✓ Enlace copiado'; }
-  catch(err){ btn.textContent = 'Copiá la dirección del navegador'; }
-  setTimeout(()=>{ btn.textContent = '🔗 Copiar enlace'; }, 1800);
+  try { await navigator.clipboard.writeText(location.href); toast('Enlace copiado: pegalo en WhatsApp o en un mail'); }
+  catch(err){ toast('No se pudo copiar: copiá la dirección de arriba del navegador'); }
 });
 
 /* =========================================================================
@@ -1414,7 +1764,7 @@ function buildSearchIndex(){
 }
 function gsRender(){
   const q = normTxt(gs.value.trim());
-  gsResults.innerHTML = '';
+  gsResults.replaceChildren();
   if(!q){ gsResults.classList.remove('open'); gsCurrent = []; return; }
   const words = q.split(/\s+/);
   gsCurrent = gsIndex
@@ -1486,19 +1836,40 @@ function openPanel(d){
   notaEl.textContent = d.notaRRHH || ('Grupo con ' + d.empresas.length + ' empresas mapeadas.');
   notaEl.style.display = 'block';
   const cont = document.getElementById('p-empresas');
-  cont.innerHTML = "";
+  cont.replaceChildren();
   cont.appendChild(domEl('div','mg-section-title','Empresas del grupo (' + d.empresas.length + ')'));
   allLeaves.filter(l=>l.grupo===d).forEach(l=> cont.appendChild(companyRow(l, l.rubro)));
   appendPeopleSection(cont, peoplePositions.filter(p=>p.grupo===d.grupo), 'Personas del grupo');
   setRoute('#grupo/' + encodeURIComponent(d.grupo));
-  panel.scrollTop = 0;
+  showPanel();
+}
+/* Al abrir el detalle, el foco pasa al botón cerrar; al cerrar, vuelve al
+   elemento que lo abrió (importante para quien navega con teclado). */
+let panelOpener = null;
+function showPanel(){
+  if(!panel.classList.contains('open')) panelOpener = document.activeElement;
   panel.classList.add('open'); overlay.classList.add('open');
+  panel.setAttribute('aria-hidden','false');
+  panel.scrollTop = 0;
+  setTimeout(()=>document.getElementById('closePanel').focus({preventScroll:true}), 50);
 }
 function closePanel(){
   const wasOpen = panel.classList.contains('open');
-  panel.classList.remove('open'); overlay.classList.remove('open');
   if(wasOpen && /^#(empresa|grupo)\//.test(location.hash)) setRoute('#' + activeTab);
+  panel.classList.remove('open'); overlay.classList.remove('open');
+  panel.setAttribute('aria-hidden','true');
+  if(panelOpener && document.contains(panelOpener)) panelOpener.focus({preventScroll:true});
+  panelOpener = null;
 }
+// mientras el detalle está abierto, Tab recorre solo el panel
+panel.addEventListener('keydown', e=>{
+  if(e.key!=='Tab') return;
+  const f = [...panel.querySelectorAll('button,[href],[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null);
+  if(!f.length) return;
+  const first = f[0], last = f[f.length-1];
+  if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+});
 document.getElementById('closePanel').addEventListener('click', closePanel);
 overlay.addEventListener('click', closePanel);
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && panel.classList.contains('open')) closePanel(); });
@@ -1507,112 +1878,163 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape' && panel.classList
    INIT — carga todo desde Supabase y reconstruye las estructuras derivadas
    que antes se computaban de forma sincrónica al leer los arrays hardcodeados.
    ========================================================================= */
+const PROPUESTAS_MAX = 500;
+const TABLES = ['market_groups','market_companies','market_independent_sections','market_independent_items','market_share','market_scale'];
+
+async function fetchAll(){
+  // Taxonomía de rubros: si falla, el mapa igual carga, pero lo avisa en rojo.
+  const taxonomia = Promise.all([
+    fetchTable('market_rubros', 'select=rubro,rubro_canonico,zona,color'),
+    fetchTable('market_zonas', 'select=zona,color&order=sort_order'),
+  ]).then(([rubros, zonas])=>({rubros, zonas}), e=>({error: (e && e.message) ? e.message : String(e)}));
+  // Personas y propuestas: si fallan, el resto del mapa sigue andando y cada
+  // sección muestra el error en vez de quedar vacía en silencio.
+  const errMsg = e=> (e && e.message) ? e.message : String(e);
+  const personas = Promise.all([
+    fetchTable('v_people_positions', 'select=*'),
+    fetchTable('market_people', 'select=id,nota'),
+    fetchTable('market_positions', 'select=id,nota'),
+  ]).then(([pp, pe, po])=>({pp, pe, po}), e=>({error: errMsg(e)}));
+  const propuestas = fetchTable('market_update_proposals',
+    'select=id,entity_type,entity_ref,campo,valor_propuesto,motivo,fuente,created_at&status=eq.pendiente&order=created_at.desc&limit=' + PROPUESTAS_MAX)
+    .then(rows=>({rows}), e=>({error: errMsg(e)}));
+  const [results, tax, per, prop] = await Promise.all([Promise.all(TABLES.map(t=>fetchTable(t))), taxonomia, personas, propuestas]);
+  const raw = Object.fromEntries(TABLES.map((t,i)=>[t, results[i]]));
+  if(tax.error){ console.error('No se pudo cargar la taxonomía de rubros:', tax.error); raw.taxonomiaError = tax.error; }
+  else { raw.market_rubros = tax.rubros; raw.market_zonas = tax.zonas; }
+  if(per.error){ console.error('No se pudieron cargar las personas:', per.error); raw.personasError = per.error; }
+  else { raw.v_people_positions = per.pp; raw.market_people = per.pe; raw.market_positions = per.po; }
+  if(prop.error){ console.error('No se pudieron cargar las propuestas:', prop.error); raw.propuestasError = prop.error; }
+  else raw.market_update_proposals = prop.rows;
+  return raw;
+}
+
+/* Arma una fila de chips; conserva el chip activo si sigue existiendo. */
+function fillChips(row, values, attr, labelFn, current){
+  row.replaceChildren();
+  const active = values.includes(current) ? current : values[0];
+  values.forEach(v=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (v===active ? ' active' : '');
+    b.setAttribute('aria-pressed', v===active ? 'true' : 'false');
+    b.dataset[attr] = v;
+    const lbl = labelFn(v);
+    if(lbl.color){ const dot = document.createElement('span'); dot.className='chip-dot'; dot.style.background = lbl.color; dot.setAttribute('aria-hidden','true'); b.appendChild(dot); }
+    b.appendChild(document.createTextNode(lbl.text));
+    row.appendChild(b);
+  });
+  return active;
+}
+
+/* Convierte las filas crudas de Supabase en las estructuras que usan las vistas. */
+function applyData(raw){
+  rubroInfo = {};
+  zoneColors = { [SIN_CLASIFICAR]: SIN_CLASIFICAR_COLOR };
+  taxonomiaError = raw.taxonomiaError || null;
+  if(!taxonomiaError){
+    (raw.market_zonas || []).forEach(z=>{ zoneColors[z.zona] = z.color; });
+    (raw.market_rubros || []).forEach(r=>{ rubroInfo[r.rubro] = { canonico:r.rubro_canonico, zona:r.zona, color:r.color }; });
+  }
+
+  const companiesByGroup = {};
+  raw.market_companies.forEach(c=>{
+    (companiesByGroup[c.group_id] ||= []).push({ nombre:c.nombre, rubro:c.rubro, badge:c.badge,
+      fuente:c.fuente, fuente_url:c.fuente_url, verificado_at:c.verificado_at });
+  });
+  data = raw.market_groups.map(g=>({
+    grupo: g.name, rubro: g.rubro,
+    empleados: g.empleados, facturacion: g.facturacion, liderazgo: g.liderazgo,
+    notaRRHH: g.nota_rrhh, maReciente: g.ma_reciente,
+    fuente: g.fuente, fuente_url: g.fuente_url, verificado_at: g.verificado_at,
+    empresas: companiesByGroup[g.id] || []
+  }));
+
+  const itemsBySection = {};
+  raw.market_independent_items.forEach(it=>{
+    (itemsBySection[it.section_id] ||= []).push({ nombre:it.nombre, rubro:it.rubro, nota:it.nota, badge:it.badge,
+      fuente:it.fuente, fuente_url:it.fuente_url, verificado_at:it.verificado_at });
+  });
+  independientes = raw.market_independent_sections.map(s=>({ rubro: s.rubro, items: itemsBySection[s.id] || [] }));
+
+  marketShare = raw.market_share.map(m=>({ rubro:m.rubro, grupo:m.grupo_label, empresa:m.empresa, valor:Number(m.valor), dato:m.dato, fuente:m.fuente }));
+  marketScale = raw.market_scale.map(m=>({ rubro:m.rubro, grupo:m.grupo_label, empresa:m.empresa, dato:m.dato, fuente:m.fuente }));
+
+  // --- reconstrucción de estructuras derivadas ---
+  grupoColor = d3.scaleOrdinal().domain(data.map(d=>d.grupo)).range(grupoColorList);
+
+  const rubros = ["todos", ...new Set(data.map(d=>d.rubro))];
+  activeRubro = fillChips(chipRow, rubros, 'rubro', r=> r==="todos" ? {text:"Todos"} : {text:r, color:colorFor(r)}, activeRubro);
+
+  allLeaves = buildAllLeaves();
+  competenciaIndex = buildCompetenciaIndex();
+  rubroKeys = Object.keys(competenciaIndex).sort((a,b)=> competenciaIndex[b].length - competenciaIndex[a].length);
+  const compDefault = rubroKeys.includes(activeCompRubro) ? activeCompRubro : (rubroKeys.find(k=> !k.startsWith(SIN_CLASIFICAR)) || rubroKeys[0]);
+  activeCompRubro = fillChips(chipRowComp, rubroKeys, 'rubro', k=>({text: k + " (" + competenciaIndex[k].length + ")"}), compDefault);
+
+  zonalLeaves = allLeaves;
+  const zonaOrden = Object.keys(zoneColors).filter(z=> z!==SIN_CLASIFICAR);
+  const zonasUsadas = new Set(zonalLeaves.map(l=>l.zone));
+  zonalZones = ["todas", ...zonaOrden.filter(z=>zonasUsadas.has(z)), ...(zonasUsadas.has(SIN_CLASIFICAR) ? [SIN_CLASIFICAR] : [])];
+  activeZone = fillChips(chipRowZonal, zonalZones, 'zone', z=> z==="todas" ? {text:"Todas las zonas"} : {text:z, color:zoneColors[z]||'#5B6B7C'}, activeZone);
+
+  // --- personas, cargos y propuestas ---
+  peopleError = raw.personasError || null;
+  peoplePositions = raw.v_people_positions || [];
+  personNotes.clear(); positionNotes.clear();
+  (raw.market_people || []).forEach(r=>{ if(r.nota) personNotes.set(r.id, r.nota); });
+  (raw.market_positions || []).forEach(r=>{ if(r.nota) positionNotes.set(r.id, r.nota); });
+  const props = raw.market_update_proposals || [];
+  pendingProposals = raw.propuestasError ? { count:null, items:[], error:raw.propuestasError, capped:false }
+    : { count: props.length, items: props.slice(0,5), error:null, capped: props.length >= PROPUESTAS_MAX };
+  groupByName.clear(); leafByName.clear();
+  data.forEach(g=> groupByName.set(g.grupo, g));
+  allLeaves.forEach(l=>{ if(!leafByName.has(l.name)) leafByName.set(l.name, l); });
+  fillPersonasFilters();
+  buildSearchIndex();
+}
+
+new ResizeObserver(()=>{ if(activeTab==='grupos' && data.length) renderGrupos(); }).observe(stageEl);
+new ResizeObserver(()=>{ if(activeTab==='competencia' && data.length) renderCompetencia(); }).observe(stageCompEl);
+new ResizeObserver(()=>{ if(activeTab==='zonal' && data.length) renderZonal(); }).observe(stageZonalEl);
+
+/* El enlace con que se abrió la página (#empresa/X, etc.) se aplica una sola vez. */
+let initialRouteDone = false;
+function applyInitialRoute(){
+  if(initialRouteDone) return;
+  initialRouteDone = true;
+  if(location.hash.length > 1) applyRoute();
+}
 async function boot(){
-  document.getElementById('counter').textContent = 'Cargando datos…';
+  const cached = readCache();
+  let shownFromCache = false;
+  if(cached){
+    try { applyData(cached.raw); renderActive(); shownFromCache = true; applyInitialRoute(); }
+    catch(e){ console.warn('Caché inválida, se ignora', e); }
+  }
+  if(!shownFromCache) document.getElementById('counter').textContent = 'Cargando datos…';
+
   try {
-    const [groupsRes, companiesRes, sectionsRes, itemsRes, shareRes, scaleRes] = await Promise.all([
-      supabase.from('market_groups').select('*').order('sort_order'),
-      supabase.from('market_companies').select('*').order('sort_order'),
-      supabase.from('market_independent_sections').select('*').order('sort_order'),
-      supabase.from('market_independent_items').select('*').order('sort_order'),
-      supabase.from('market_share').select('*').order('sort_order'),
-      supabase.from('market_scale').select('*').order('sort_order'),
-    ]);
-    for(const r of [groupsRes, companiesRes, sectionsRes, itemsRes, shareRes, scaleRes]){
-      if(r.error) throw r.error;
+    const fresh = await fetchAll();
+    const changed = !cached || JSON.stringify(cached.raw) !== JSON.stringify(fresh);
+    writeCache(fresh);
+    if(changed || !shownFromCache){
+      applyData(fresh);
+      renderActive();
+      applyInitialRoute();
+      if(shownFromCache) toast('Datos actualizados');
     }
-
-    const companiesByGroup = {};
-    companiesRes.data.forEach(c=>{
-      (companiesByGroup[c.group_id] ||= []).push({ nombre:c.nombre, rubro:c.rubro, badge:c.badge,
-        fuente:c.fuente, fuente_url:c.fuente_url, verificado_at:c.verificado_at });
-    });
-    data = groupsRes.data.map(g=>({
-      grupo: g.name, rubro: g.rubro,
-      empleados: g.empleados, facturacion: g.facturacion, liderazgo: g.liderazgo,
-      notaRRHH: g.nota_rrhh, maReciente: g.ma_reciente,
-      fuente: g.fuente, fuente_url: g.fuente_url, verificado_at: g.verificado_at,
-      empresas: companiesByGroup[g.id] || []
-    }));
-
-    const itemsBySection = {};
-    itemsRes.data.forEach(it=>{
-      (itemsBySection[it.section_id] ||= []).push({ nombre:it.nombre, rubro:it.rubro, nota:it.nota, badge:it.badge,
-        fuente:it.fuente, fuente_url:it.fuente_url, verificado_at:it.verificado_at });
-    });
-    independientes = sectionsRes.data.map(s=>({ rubro: s.rubro, items: itemsBySection[s.id] || [] }));
-
-    marketShare = shareRes.data.map(m=>({ rubro:m.rubro, grupo:m.grupo_label, empresa:m.empresa, valor:Number(m.valor), dato:m.dato, fuente:m.fuente }));
-    marketScale = scaleRes.data.map(m=>({ rubro:m.rubro, grupo:m.grupo_label, empresa:m.empresa, dato:m.dato, fuente:m.fuente }));
-
-    // --- reconstrucción de estructuras derivadas (antes se computaban al parsear el script) ---
-    grupoColor = d3.scaleOrdinal().domain(data.map(d=>d.grupo)).range(grupoColorList);
-
-    const rubros = ["todos", ...new Set(data.map(d=>d.rubro))];
-    rubros.forEach(r=>{
-      const b = document.createElement('button');
-      b.className = 'chip' + (r==="todos" ? " active" : "");
-      b.dataset.rubro = r;
-      b.textContent = r === "todos" ? "Todos" : r;
-      chipRow.appendChild(b);
-    });
-
-    allLeaves = buildAllLeaves();
-    competenciaIndex = buildCompetenciaIndex();
-    rubroKeys = Object.keys(competenciaIndex).sort((a,b)=> competenciaIndex[b].length - competenciaIndex[a].length);
-    rubroKeys.forEach((k,i)=>{
-      const b = document.createElement('button');
-      b.className = 'chip' + (i===0 ? " active" : "");
-      b.dataset.rubro = k;
-      b.textContent = k + " (" + competenciaIndex[k].length + ")";
-      chipRowComp.appendChild(b);
-    });
-    activeCompRubro = rubroKeys[0];
-
-    zonalLeaves = allLeaves;
-    zonalZones = ["todas", ...new Set(zonalLeaves.map(l=>l.zone))];
-    zonalZones.forEach(z=>{
-      const b = document.createElement('button');
-      b.className = 'chip' + (z==="todas" ? " active" : "");
-      b.dataset.zone = z;
-      b.textContent = z==="todas" ? "Todas las zonas" : z;
-      chipRowZonal.appendChild(b);
-    });
-
-    // --- Personas, cargos y propuestas: si fallan, el resto del mapa sigue andando
-    //     y cada sección muestra el error en vez de quedar vacía en silencio. ---
-    const [ppRes, peopleRes, posRes, propRes] = await Promise.all([
-      supabase.from('v_people_positions').select('*'),
-      supabase.from('market_people').select('id,nota'),
-      supabase.from('market_positions').select('id,nota'),
-      supabase.from('market_update_proposals').select('id,entity_type,entity_ref,campo,valor_propuesto,motivo,fuente,created_at', {count:'exact'})
-        .eq('status','pendiente').order('created_at', {ascending:false}).limit(5),
-    ]);
-    if(ppRes.error){ peopleError = ppRes.error.message || String(ppRes.error); console.error('Personas:', ppRes.error); }
-    else peoplePositions = ppRes.data || [];
-    (peopleRes.data || []).forEach(r=>{ if(r.nota) personNotes.set(r.person_id ?? r.id, r.nota); });
-    (posRes.data || []).forEach(r=>{ if(r.nota) positionNotes.set(r.id, r.nota); });
-    if(propRes.error){ pendingProposals.error = propRes.error.message || String(propRes.error); console.error('Propuestas:', propRes.error); }
-    else pendingProposals = { count: propRes.count ?? (propRes.data||[]).length, items: propRes.data || [], error:null };
-
-    data.forEach(g=> groupByName.set(g.grupo, g));
-    allLeaves.forEach(l=>{ if(!leafByName.has(l.name)) leafByName.set(l.name, l); });
-    fillPersonasFilters();
-    buildSearchIndex();
-
-    new ResizeObserver(()=>{ if(activeTab==='grupos') renderGrupos(); }).observe(stageEl);
-    new ResizeObserver(()=>{ if(activeTab==='competencia') renderCompetencia(); }).observe(stageCompEl);
-    new ResizeObserver(()=>{ if(activeTab==='zonal') renderZonal(); }).observe(stageZonalEl);
-
-    dataReady = true;
-    if(location.hash.length > 1) applyRoute();
-    if(activeTab==='resumen') renderResumen();
   } catch(err){
     console.error('Error cargando datos desde Supabase:', err);
+    if(shownFromCache){
+      const when = new Date(cached.savedAt).toLocaleString('es-PY', {dateStyle:'short', timeStyle:'short'});
+      toast('Sin conexión: mostrando los datos guardados del ' + when);
+      return;
+    }
     document.getElementById('counter').textContent = 'Error al cargar datos';
-    document.getElementById('resumen-scroll').innerHTML =
-      '<div class="mg-caveat">⚠️ No se pudieron cargar los datos desde Supabase. Revisá la conexión a internet y que SUPABASE_ANON_KEY esté configurada correctamente en el HTML. Detalle: '
-      + (err && err.message ? err.message : String(err)) + '</div>';
+    document.getElementById('resumen-scroll').replaceChildren(h('div','mg-caveat',
+      'No se pudieron cargar los datos desde Supabase. Revisá la conexión a internet y volvé a cargar la página. Detalle: '
+      + (err && err.message ? err.message : String(err))));
   }
 }
 boot();
