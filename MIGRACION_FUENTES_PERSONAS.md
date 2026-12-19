@@ -1,15 +1,10 @@
 # Migración: fuentes, cifras numéricas y personas
 
-Primera versión. **Todavía no se ejecutó en Supabase.**
+**Ya aplicada en Supabase (2026-12-18).** El script está en `supabase/migrations/20261217224825_fuentes_cifras_personas.sql`.
 
 ## Qué hay
 
-| Archivo | Qué hace |
-|---|---|
-| `supabase_migration_fuentes_cifras_personas.sql` | Cambia el esquema. No borra ni renombra nada. |
-| `supabase_backfill_cifras_personas.sql` | Carga cifras y personas desde el texto que ya está en la base. |
-
-**Forma más simple:** pegar `supabase_aplicar_fuentes_cifras_personas.sql` completo en el SQL Editor y darle Run (incluye migración + backfill). Si se corren por separado: primero la migración, después el backfill.
+Un solo archivo, `supabase/migrations/20261217224825_fuentes_cifras_personas.sql`, que primero cambia el esquema (no borra ni renombra nada) y después carga cifras y personas desde el texto que ya está en la base. Se pega completo en el SQL Editor y se le da Run.
 
 ## Cambios de esquema
 
@@ -72,4 +67,4 @@ where rubro ilike '%combust%' and actual and cargo_nivel in ('c_level','gerencia
 - Que el HTML lea `empleados_num` y `facturacion_usd` para ordenar y filtrar, y `v_people_positions` en la pestaña Personas.
 - Cargar gerentes y C-level reales con fuente. Hoy casi todo son dueños y familias, que no son candidatos para una terna.
 - Tabla privada de ternas y candidatos con login, sin anon.
-- Aviso aparte: la anon key hoy puede **borrar** filas de las tablas de propuestas (`supabase_proposals_update_delete_grant.sql`). Conviene limitarlo.
+- ~~Aviso aparte: la anon key podía borrar propuestas.~~ Resuelto con `supabase/migrations/20261217224606_lockdown_proposals_rls.sql`.
