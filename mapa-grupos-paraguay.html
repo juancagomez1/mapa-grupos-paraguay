@@ -101,6 +101,7 @@
   .mg-dato{font-size:12.5px;line-height:1.45;margin-bottom:6px;}
   .mg-fuente{font-family:'IBM Plex Mono';font-size:10px;color:var(--slate);}
   .mg-caveat{font-size:11.5px;color:var(--paper-dim);line-height:1.5;background:rgba(196,135,74,0.08);border:1px solid rgba(196,135,74,0.25);border-radius:10px;padding:10px 12px;margin-bottom:4px;}
+  .aviso-rubros{background:rgba(224,83,61,0.10);border-color:rgba(224,83,61,0.55);color:var(--paper);margin:12px 0 4px;}
 
   #panel{position:fixed;top:0;right:0;height:100%;height:100dvh;width:min(340px,88vw);background:var(--ink-2);border-left:1px solid var(--line);box-shadow:-16px 0 40px rgba(0,0,0,0.35);transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);z-index:5;padding:22px 20px;overflow-y:auto;}
   #panel.open{transform:translateX(0);}
@@ -356,8 +357,8 @@ const SUPABASE_URL = "https://yigedbrpvvxjmmrpeifr.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlpZ2VkYnJwdnZ4am1tcnBlaWZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0MDQ1MzYsImV4cCI6MjA5NTk4MDUzNn0.vxT4B41TvesXN9he7IK1YrSBNHSmIAjAlK5fN_d8vW4";
 
 /* Lee una tabla completa (solo lectura) ordenada por sort_order. */
-async function fetchTable(table){
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*&order=sort_order`, {
+async function fetchTable(table, query='select=*&order=sort_order'){
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
     headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
   });
   if(!res.ok) throw new Error(`${table}: HTTP ${res.status}`);
@@ -368,7 +369,7 @@ async function fetchTable(table){
    Al volver a abrir el mapa se muestra al instante desde la caché y, en
    segundo plano, se piden los datos frescos a Supabase; si cambiaron, se
    vuelve a dibujar la vista y se avisa con un mensaje breve. */
-const CACHE_KEY = 'mapa-grupos-cache-v1';
+const CACHE_KEY = 'mapa-grupos-cache-v2';
 function readCache(){
   try { const c = JSON.parse(localStorage.getItem(CACHE_KEY)); return c && c.raw ? c : null; }
   catch(e){ return null; }
@@ -428,7 +429,7 @@ function renderLegend(svgId, title, items){
   const collapsedPref = el.dataset.collapsed ?? (window.innerWidth < 600 ? '1' : '0');
   el.dataset.collapsed = collapsedPref;
   el.classList.toggle('collapsed', collapsedPref==='1');
-  el.innerHTML = '';
+  el.replaceChildren();
   const head = document.createElement('div'); head.className = 'legend-title';
   const ttl = document.createElement('span'); ttl.textContent = title;
   const btn = document.createElement('button'); btn.className = 'legend-toggle'; btn.type = 'button';
@@ -467,6 +468,23 @@ function setupZoomControls(svgId, svgSel, zoomBehavior){
 }
 
 /* =========================================================================
+   h() — crea elementos del DOM con texto SEGURO. Todo lo que viene de la
+   base de datos (nombres, notas, fuentes) se inserta como texto plano con
+   textContent, nunca como HTML: si alguien carga un nombre con código
+   (<script>, <img onerror=…>), se muestra como texto y no se ejecuta.
+   No usar innerHTML con datos de Supabase.
+   ========================================================================= */
+function h(tag, className, ...children){
+  const e = document.createElement(tag);
+  if(className) e.className = className;
+  for(const c of children){
+    if(c == null || c === false) continue;
+    e.append(c instanceof Node ? c : String(c));
+  }
+  return e;
+}
+
+/* =========================================================================
    DATA — se carga desde Supabase en boot() (ver INIT al final del archivo).
    El tamaño de cada burbuja = cantidad de empresas mapeadas del grupo (dato
    contable y verificable). La columna "size" de Supabase era un orden de
@@ -474,12 +492,26 @@ function setupZoomControls(svgId, svgSel, zoomBehavior){
    ========================================================================= */
 let data = [];
 
-const rubroColors = {
-  "Diversificado":"#C4874A","Combustibles/Energía":"#B08D2E","Salud/Medios":"#3E7C7C",
-  "Industria/Construcción":"#9C7EBF","Agroindustria/Construcción":"#7FA65A",
-  "Automotor":"#5B8FB0","Consumo Masivo":"#8FAF5E","Retail":"#B5615A"
-};
-function colorFor(rubro){ return rubroColors[rubro] || "#5B6B7C"; }
+/* =========================================================================
+   TAXONOMÍA DE RUBROS — viene de Supabase (tablas market_rubros y
+   market_zonas). Cada rubro tiene un nombre unificado (rubro_canonico, p. ej.
+   "Agro" y "Agroindustria" → "Agroindustria"), una zona de mercado y un
+   color. Un rubro que no esté en la tabla NO se esconde: se marca como
+   "⚠ Sin clasificar" en rojo y se avisa en el Resumen.
+   ========================================================================= */
+const SIN_CLASIFICAR = "⚠ Sin clasificar";
+const SIN_CLASIFICAR_COLOR = "#E0533D";
+let rubroInfo = {};                                   // rubro → {canonico, zona, color}
+let zoneColors = { [SIN_CLASIFICAR]: SIN_CLASIFICAR_COLOR };
+let taxonomiaError = null;                            // texto si no se pudo cargar la tabla
+function canonOf(rubro){ return (rubroInfo[rubro] && rubroInfo[rubro].canonico) || rubro; }
+function zoneOf(rubro){ return (rubroInfo[rubro] && rubroInfo[rubro].zona) || SIN_CLASIFICAR; }
+function isClasificado(rubro){ return !!rubroInfo[rubro]; }
+function colorFor(rubro){
+  const i = rubroInfo[rubro];
+  if(!i) return SIN_CLASIFICAR_COLOR;
+  return i.color || zoneColors[i.zona] || SIN_CLASIFICAR_COLOR;
+}
 
 /* color estable por grupo (para la vista de Competencia) — se construye en boot() */
 // 20 tonos: alcanza para los 18 grupos actuales sin que dos grupos compartan color
@@ -683,7 +715,7 @@ function el(tag, cls, text){
 function renderMargenes(){
   document.getElementById('counter').textContent = (marketShare.length + marketScale.length) + " datos de mercado";
   const root = document.getElementById('margenes-scroll');
-  root.innerHTML = "";
+  root.replaceChildren();
 
   root.appendChild(el('div','mg-caveat',"Esta vista solo incluye datos con fuente pública verificable. La mayoría de los grupos no publica participación de mercado por rubro — a medida que Incentiva sume información propia, esta sección puede ampliarse."));
 
@@ -691,7 +723,7 @@ function renderMargenes(){
 
   // Gráfico de barras: todas las cifras juntas, de mayor a menor, en la misma
   // escala 0–100 %, para comparar de un vistazo. Tocar una barra lleva a su ficha.
-  const sorted = [...marketShare].map((m,i)=>({...m, idx:i})).sort((a,b)=>b.valor-a.valor);
+  const sorted = [...marketShare].map((m,i)=>({...m, valor: Number.isFinite(m.valor) ? m.valor : 0, idx:i})).sort((a,b)=>b.valor-a.valor);
   if(sorted.length){
     const chart = el('div','mg-chart');
     chart.setAttribute('role','list');
@@ -727,9 +759,10 @@ function renderMargenes(){
   }
 
   marketShare.forEach((m,i)=>{
+    const valor = Number.isFinite(m.valor) ? m.valor : 0;
     const c = el('div','mg-card'); c.id = 'mg-card-'+i;
     const top = el('div','mg-top');
-    top.append(el('div','mg-rubro',m.rubro), el('div','mg-valor',m.valor+'%'));
+    top.append(el('div','mg-rubro',m.rubro), el('div','mg-valor',valor+'%'));
     c.append(top, el('div','mg-empresa', m.grupo + ' · ' + m.empresa), el('div','mg-dato',m.dato), el('div','mg-fuente','Fuente: ' + m.fuente));
     root.appendChild(c);
   });
@@ -750,55 +783,6 @@ function renderMargenes(){
    ========================================================================= */
 let independientes = [];
 
-/* =========================================================================
-   Normalización de zonas de mercado (se usa en Competencia Y en Zonal)
-   ========================================================================= */
-const zoneMap = {
-  "Combustibles":"Combustibles/Energía","Energía":"Combustibles/Energía","Forestal/Industria":"Combustibles/Energía",
-  "Financiero":"Financiero/Seguros","Fintech":"Financiero/Seguros","Seguros":"Financiero/Seguros",
-  "Retail":"Retail/Consumo","Retail/Inmobiliario":"Retail/Consumo","Retail internacional":"Retail/Consumo",
-  "Gastronomía":"Retail/Consumo","Alimentos":"Retail/Consumo","Industria/Alimentos":"Retail/Consumo","Bebidas":"Retail/Consumo",
-  "Medios":"Medios/Telecom","Medios digitales":"Medios/Telecom","Telecom":"Medios/Telecom","Entretenimiento digital":"Medios/Telecom",
-  "Tecnología":"Medios/Telecom",
-  "Salud":"Salud/Farma","Farma":"Salud/Farma","Farma/Retail":"Salud/Farma",
-  "Agroindustria":"Agroindustria","Agro":"Agroindustria",
-  "Automotor":"Automotor",
-  "Construcción":"Construcción/Industria","Cemento":"Construcción/Industria","Industria":"Construcción/Industria",
-  "Industria/Retail":"Construcción/Industria","Industria/Farma":"Construcción/Industria",
-  "Logística":"Logística", "Inmobiliario":"Inmobiliario", "Tabaco":"Retail/Consumo", "Hotelería":"Turismo/Hotelería",
-  "Banca":"Financiero/Seguros", "Financieras":"Financiero/Seguros",
-  "Casas de crédito / crédito de consumo":"Financiero/Seguros", "Casas de cambio":"Financiero/Seguros",
-  "Cooperativas de ahorro y crédito":"Financiero/Seguros",
-  "Retail / supermercados":"Retail/Consumo", "Industria / agroindustria":"Agroindustria",
-  "Telecomunicaciones / logística":"Medios/Telecom", "Bebidas / consumo masivo":"Retail/Consumo",
-  "Servicios corporativos":"Servicios",
-  "Loteadoras":"Inmobiliario",
-  "Inmobiliario — desarrolladoras (top y media)":"Inmobiliario",
-  "Inmobiliario — loteadoras (venta de terrenos en cuotas)":"Inmobiliario",
-  "Consumo masivo — alimentos envasados y golosinas":"Retail/Consumo",
-  "Consumo masivo — motos, bicicletas y equipamiento":"Retail/Consumo",
-  "Electrodomésticos y tecnología (retail a crédito)":"Retail/Consumo",
-  "Logística fluvial / hidrovía":"Logística",
-  "Consumo masivo — cuidado personal y del hogar":"Retail/Consumo",
-  "Café e infusiones":"Retail/Consumo","Chocolates, golosinas y snacks":"Retail/Consumo",
-  "Lácteos y postres":"Retail/Consumo","Helados":"Retail/Consumo","Alimento para mascotas":"Retail/Consumo",
-  "Alimentos y condimentos":"Retail/Consumo",
-  "Cuidado personal e higiene":"Retail/Consumo","Limpieza del hogar":"Retail/Consumo",
-  "Bebidas alcohólicas importadas":"Retail/Consumo",
-  "Automotor (concesionarios adicionales)":"Automotor",
-  "Combustibles — emblemas adicionales":"Combustibles/Energía",
-  "Construcción — grandes contratistas":"Construcción/Industria",
-  "Agroindustria — insumos, acopio y trading de granos":"Agroindustria",
-  "Farmacéutica — laboratorios e insumos médicos":"Salud/Farma"
-};
-function zoneOf(rubro){ return zoneMap[rubro] || "Otros"; }
-const zoneColors = {
-  "Combustibles/Energía":"#B08D2E","Financiero/Seguros":"#3E7C7C","Retail/Consumo":"#C4874A",
-  "Medios/Telecom":"#5B8FB0","Salud/Farma":"#9C7EBF","Agroindustria":"#7FA65A","Automotor":"#6B9E82",
-  "Construcción/Industria":"#A9714A","Logística":"#7C8FA6","Inmobiliario":"#C0524F",
-  "Servicios":"#6C7A9C","Turismo/Hotelería":"#D4A24C","Otros":"#5B6B7C"
-};
-
 /* Lista unificada de TODAS las empresas: las de los grupos familiares
    (con back-reference a su grupo) + los actores independientes. Es la
    base tanto de Competencia (por rubro granular) como de Zonal (por zona). */
@@ -809,13 +793,13 @@ function mutedZoneColor(zone){
 function buildAllLeaves(){
   const leaves = [];
   data.forEach(g=> g.empresas.forEach(e=> leaves.push({
-    name:e.nombre, rubro:e.rubro, zone:zoneOf(e.rubro), source:'grupo', grupo:g,
+    name:e.nombre, rubro:e.rubro, canon:canonOf(e.rubro), zone:zoneOf(e.rubro), source:'grupo', grupo:g,
     color:grupoColor(g.grupo), badge:e.badge
   })));
   independientes.forEach(sec=> sec.items.forEach(it=>{
     const rubro = it.rubro || sec.rubro, zone = zoneOf(rubro);
     leaves.push({
-      name:it.nombre, rubro, zone, source:'independiente', grupo:null,
+      name:it.nombre, rubro, canon:canonOf(rubro), zone, source:'independiente', grupo:null,
       color: mutedZoneColor(zone), nota:it.nota, badge:it.badge
     });
   }));
@@ -831,8 +815,9 @@ let allLeaves = [];
 function buildCompetenciaIndex(){
   const map = {};
   allLeaves.forEach(leaf=>{
-    if(!map[leaf.rubro]) map[leaf.rubro] = [];
-    map[leaf.rubro].push(leaf);
+    // por rubro UNIFICADO: "Agro" y "Agroindustria" compiten en la misma órbita
+    const key = isClasificado(leaf.rubro) ? leaf.canon : SIN_CLASIFICAR + ': ' + leaf.rubro;
+    (map[key] ||= []).push(leaf);
   });
   return map;
 }
@@ -952,7 +937,7 @@ function renderCompetencia(){
 function renderResumen(){
   document.getElementById('counter').textContent = data.length + " grupos mapeados";
   const el = document.getElementById('resumen-scroll');
-  el.innerHTML = "";
+  el.replaceChildren();
 
   const totalEmpresas = data.reduce((a,g)=>a+g.empresas.length,0);
   // M&A activo: flag curado en Supabase (market_groups.ma_reciente), no búsqueda de palabras en la nota.
@@ -962,43 +947,43 @@ function renderResumen(){
   const conM_A = maDisponible ? gruposM_A.length : '—';
   const maTitle = maDisponible
     ? (gruposM_A.map(g=>g.grupo).join(' · ') || 'Ninguno')
-    : 'Pendiente: aplicar supabase_add_ma_flag.sql en Supabase';
+    : 'Pendiente: aplicar supabase/migrations/20261217224622_add_ma_flag.sql en Supabase';
   const conAlerta = data.filter(g=> (g.notaRRHH||"").includes("⚠️")).length;
 
-  const grid = document.createElement('div');
-  grid.className = 'rs-stat-grid';
-  grid.innerHTML = `
-    <div class="rs-stat"><div class="rs-stat-value">${data.length}</div><div class="rs-stat-label">Grupos mapeados</div></div>
-    <div class="rs-stat"><div class="rs-stat-value">${totalEmpresas}</div><div class="rs-stat-label">Empresas identificadas</div></div>
-    <div class="rs-stat" title="${maTitle}"><div class="rs-stat-value">${conM_A}</div><div class="rs-stat-label">Con M&A reciente (2023+)</div></div>
-    <div class="rs-stat"><div class="rs-stat-value">${conAlerta}</div><div class="rs-stat-label">Con alerta de due diligence</div></div>`;
-  el.appendChild(grid);
+  const stat = (value, label, title)=>{
+    const s = h('div','rs-stat', h('div','rs-stat-value', value), h('div','rs-stat-label', label));
+    if(title) s.title = title;
+    return s;
+  };
+  el.appendChild(h('div','rs-stat-grid',
+    stat(data.length, 'Grupos mapeados'),
+    stat(totalEmpresas, 'Empresas identificadas'),
+    stat(conM_A, 'Con M&A reciente (2023+)', maTitle),
+    stat(conAlerta, 'Con alerta de due diligence')));
+
+  const avisoRubros = avisoTaxonomia();
+  if(avisoRubros) el.appendChild(avisoRubros);
 
   // distribución por rubro principal (conteo de empresas por rubro de nivel grupo)
   const secTitle = document.createElement('div');
   secTitle.className = 'mg-section-title'; secTitle.textContent = 'Empresas por sector (nivel empresa)';
   el.appendChild(secTitle);
   const secCounts = {};
-  data.forEach(g=> g.empresas.forEach(e=>{ secCounts[e.rubro] = (secCounts[e.rubro]||0)+1; }));
+  data.forEach(g=> g.empresas.forEach(e=>{ const k = canonOf(e.rubro); secCounts[k] = (secCounts[k]||0)+1; }));
   const secArr = Object.entries(secCounts).sort((a,b)=>b[1]-a[1]).slice(0,10);
   const maxCount = secArr.length ? secArr[0][1] : 1;
   secArr.forEach(([sector,count])=>{
-    const row = document.createElement('div'); row.className='rs-sector-row';
-    row.innerHTML = `<div class="rs-sector-name">${sector}</div>
-      <div class="rs-sector-track"><div class="rs-sector-fill" style="width:${(count/maxCount*100)}%;background:${grupoColorList[0]}"></div></div>
-      <div class="rs-sector-count">${count}</div>`;
-    el.appendChild(row);
+    el.appendChild(sectorRow(sector, count/maxCount*100, grupoColorList[0], count));
   });
 
   // ranking de grupos por cantidad de empresas mapeadas
   const rankTitle = document.createElement('div');
   rankTitle.className = 'mg-section-title'; rankTitle.textContent = 'Grupos por empresas mapeadas';
   el.appendChild(rankTitle);
+  const maxEmpresas = Math.max(1, ...data.map(x=>x.empresas.length));
   [...data].sort((a,b)=>b.empresas.length-a.empresas.length).forEach(g=>{
-    const row = document.createElement('div'); row.className='rs-sector-row clickable';
-    row.innerHTML = `<div class="rs-sector-name">${g.grupo.replace('Grupo ','')}</div>
-      <div class="rs-sector-track"><div class="rs-sector-fill" style="width:${(g.empresas.length/Math.max(...data.map(x=>x.empresas.length))*100)}%;background:${grupoColor(g.grupo)}"></div></div>
-      <div class="rs-sector-count">${g.empresas.length}</div>`;
+    const row = sectorRow(g.grupo.replace('Grupo ',''), g.empresas.length/maxEmpresas*100, grupoColor(g.grupo), g.empresas.length);
+    row.classList.add('clickable');
     row.addEventListener('click', ()=>openPanel(g));
     makeClickable(row, g.grupo + ', ' + g.empresas.length + ' empresas mapeadas. Abrir detalle', ()=>openPanel(g));
     el.appendChild(row);
@@ -1011,13 +996,14 @@ function renderResumen(){
 function renderPersonas(){
   document.getElementById('counter').textContent = "Liderazgo de " + data.length + " grupos";
   const el = document.getElementById('personas-scroll');
-  el.innerHTML = "";
+  el.replaceChildren();
   data.forEach(g=>{
-    const card = document.createElement('div'); card.className='pc-card';
-    card.innerHTML = `
-      <div class="pc-top"><span class="pc-dot" style="background:${grupoColor(g.grupo)}"></span><span class="pc-grupo">${g.grupo}</span></div>
-      <div class="pc-lideres">${g.liderazgo || 'N/D'}</div>
-      <div class="pc-meta">${g.rubro} · ${g.empresas.length} empresas · ${g.empleados || 'empleados N/D'}</div>`;
+    const dot = h('span','pc-dot');
+    dot.style.background = grupoColor(g.grupo);
+    const card = h('div','pc-card',
+      h('div','pc-top', dot, h('span','pc-grupo', g.grupo)),
+      h('div','pc-lideres', g.liderazgo || 'N/D'),
+      h('div','pc-meta', g.rubro + ' · ' + g.empresas.length + ' empresas · ' + (g.empleados || 'empleados N/D')));
     card.addEventListener('click', ()=>openPanel(g));
     makeClickable(card, 'Liderazgo de ' + g.grupo + '. Abrir detalle', ()=>openPanel(g));
     el.appendChild(card);
@@ -1156,14 +1142,15 @@ function renderZonal(){
 function openLeafPanel(leaf){
   document.getElementById('p-eyebrow').textContent = leaf.source==='grupo' ? 'Empresa · parte de un grupo' : 'Empresa independiente';
   document.getElementById('p-nombre').textContent = leaf.name;
-  document.getElementById('p-rubro').textContent = leaf.rubro;
-  document.getElementById('p-rubro').style.borderColor = zoneColors[leaf.zone] || '#5B6B7C';
+  document.getElementById('p-rubro').textContent = !isClasificado(leaf.rubro) ? leaf.rubro + ' · ' + SIN_CLASIFICAR
+    : (leaf.canon !== leaf.rubro ? leaf.rubro + ' · mercado: ' + leaf.canon : leaf.rubro);
+  document.getElementById('p-rubro').style.borderColor = zoneColors[leaf.zone] || SIN_CLASIFICAR_COLOR;
 
   const statsEl = document.getElementById('p-stats');
   const lideresWrap = document.getElementById('p-lideres-wrap');
   const notaEl = document.getElementById('p-nota');
   const empresasEl = document.getElementById('p-empresas');
-  empresasEl.innerHTML = "";
+  empresasEl.replaceChildren();
 
   const badgeTxt = leaf.badge ? (leaf.badge==='gptw' ? 'Reconocida como Great Place to Work.' : 'Reconocida en rankings de Top of Mind.') : '';
 
@@ -1185,9 +1172,7 @@ function openLeafPanel(leaf){
     t1.textContent = hermanas.length ? ('Otras empresas de ' + g.grupo + ' (' + hermanas.length + ')') : (g.grupo + ' — sin otras empresas mapeadas');
     empresasEl.appendChild(t1);
     hermanas.forEach(e=>{
-      const div = document.createElement('div'); div.className='empresa';
-      div.innerHTML = `<div class="empresa-nombre">${e.nombre}${badgeHtml(e.badge)}</div><div class="empresa-rubro">${e.rubro}</div>`;
-      empresasEl.appendChild(div);
+      empresasEl.appendChild(empresaRow(e.nombre, e.badge, e.rubro));
     });
   } else {
     statsEl.style.display = 'none';
@@ -1199,35 +1184,61 @@ function openLeafPanel(leaf){
   }
 
   // Quién más compite en el mismo rubro exacto — siempre visible, con o sin resultados
-  const competitors = allLeaves.filter(l=> l.rubro===leaf.rubro && l.name!==leaf.name);
+  const competitors = allLeaves.filter(l=> l.canon===leaf.canon && l.name!==leaf.name);
   const t2 = document.createElement('div'); t2.className='mg-section-title';
   t2.textContent = competitors.length ? ('Compite con (' + competitors.length + ')') : 'Competencia en este rubro';
   empresasEl.appendChild(t2);
   if(competitors.length){
     competitors.forEach(c=>{
-      const div = document.createElement('div'); div.className='empresa';
-      div.innerHTML = `<div class="empresa-nombre">${c.name}${badgeHtml(c.badge)}</div><div class="empresa-rubro">${c.source==='grupo'? c.grupo.grupo : 'Independiente'}</div>`;
-      empresasEl.appendChild(div);
+      empresasEl.appendChild(empresaRow(c.name, c.badge, c.source==='grupo'? c.grupo.grupo : 'Independiente'));
     });
   } else {
-    const div = document.createElement('div'); div.className='empresa';
-    div.innerHTML = `<div class="empresa-rubro">No mapeamos todavía otra empresa en "${leaf.rubro}" — puede ser una categoría muy específica o un hueco de investigación pendiente.</div>`;
-    empresasEl.appendChild(div);
+    empresasEl.appendChild(h('div','empresa',
+      h('div','empresa-rubro', 'No mapeamos todavía otra empresa en "' + leaf.canon + '" — puede ser una categoría muy específica o un hueco de investigación pendiente.')));
   }
 
   showPanel();
 }
 
-function badgeHtml(badge){
-  if(badge==='gptw') return `<span class="badge badge-gptw" title="Great Place to Work">${iconSvg('gptw')} GPTW</span>`;
-  if(badge==='topofmind') return `<span class="badge badge-topofmind" title="Top of Mind">${iconSvg('topofmind')} Top of Mind</span>`;
-  return '';
+/* Aviso visible si hay rubros sin clasificar o si la tabla no cargó */
+function avisoTaxonomia(){
+  if(taxonomiaError){
+    return h('div','mg-caveat aviso-rubros',
+      '⚠️ No se pudo cargar la tabla de rubros (market_rubros): ' + taxonomiaError +
+      '. Todos los rubros se muestran como "' + SIN_CLASIFICAR + '". Falta aplicar supabase/migrations/20261218120000_rubros_taxonomia.sql en Supabase.');
+  }
+  const usados = new Set([...data.map(g=>g.rubro), ...allLeaves.map(l=>l.rubro)]);
+  const faltan = [...usados].filter(r=> r && !isClasificado(r)).sort();
+  if(!faltan.length) return null;
+  return h('div','mg-caveat aviso-rubros',
+    '⚠️ ' + faltan.length + (faltan.length===1 ? ' rubro sin clasificar' : ' rubros sin clasificar') +
+    ' (se ven en rojo en el mapa): ' + faltan.join(' · ') +
+    '. Para clasificarlos, agregá una fila por cada uno en la tabla market_rubros de Supabase.');
+}
+
+function badgeEl(badge){
+  if(badge!=='gptw' && badge!=='topofmind') return null;
+  // ícono SVG fijo (no viene de la base de datos) + texto seguro
+  const tpl = document.createElement('template');
+  tpl.innerHTML = iconSvg(badge);
+  const b = h('span','badge badge-'+badge, tpl.content.firstChild, badge==='gptw' ? ' GPTW' : ' Top of Mind');
+  b.title = BADGE_LABEL[badge];
+  return b;
+}
+function empresaRow(nombre, badge, sub){
+  return h('div','empresa', h('div','empresa-nombre', nombre, badgeEl(badge)), h('div','empresa-rubro', sub));
+}
+function sectorRow(name, pct, color, count){
+  const fill = h('div','rs-sector-fill');
+  fill.style.width = pct + '%';
+  fill.style.background = color;
+  return h('div','rs-sector-row', h('div','rs-sector-name', name), h('div','rs-sector-track', fill), h('div','rs-sector-count', count));
 }
 
 function renderPanorama(){
   document.getElementById('counter').textContent = "Actores independientes del mercado";
   const el = document.getElementById('panorama-scroll');
-  el.innerHTML = "";
+  el.replaceChildren();
   const intro = document.createElement('div');
   intro.className = 'mg-caveat';
   intro.textContent = "Estas empresas NO pertenecen a los grupos familiares mapeados en las otras pestañas — se listan acá para completar el panorama competitivo de cada rubro. Lista no exhaustiva.";
@@ -1236,9 +1247,7 @@ function renderPanorama(){
     const t = document.createElement('div'); t.className='mg-section-title'; t.textContent = sec.rubro;
     el.appendChild(t);
     sec.items.forEach(it=>{
-      const c = document.createElement('div'); c.className='pn-card';
-      c.innerHTML = `<div class="pn-nombre">${it.nombre}${badgeHtml(it.badge)}</div><div class="pn-nota">${it.nota}</div>`;
-      el.appendChild(c);
+      el.appendChild(h('div','pn-card', h('div','pn-nombre', it.nombre, badgeEl(it.badge)), h('div','pn-nota', it.nota || '')));
     });
   });
 }
@@ -1265,14 +1274,12 @@ function openPanel(d){
   notaEl.textContent = d.notaRRHH || ('Grupo con ' + d.empresas.length + ' empresas mapeadas.');
   notaEl.style.display = 'block';
   const cont = document.getElementById('p-empresas');
-  cont.innerHTML = "";
+  cont.replaceChildren();
   const t = document.createElement('div'); t.className='mg-section-title'; t.style.marginTop='2px';
   t.textContent = 'Empresas del grupo (' + d.empresas.length + ')';
   cont.appendChild(t);
   d.empresas.forEach(e=>{
-    const div = document.createElement('div'); div.className = "empresa";
-    div.innerHTML = `<div class="empresa-nombre">${e.nombre}${badgeHtml(e.badge)}</div><div class="empresa-rubro">${e.rubro}</div>`;
-    cont.appendChild(div);
+    cont.appendChild(empresaRow(e.nombre, e.badge, e.rubro));
   });
   showPanel();
 }
@@ -1312,13 +1319,21 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape' && panel.classList
 const TABLES = ['market_groups','market_companies','market_independent_sections','market_independent_items','market_share','market_scale'];
 
 async function fetchAll(){
-  const results = await Promise.all(TABLES.map(fetchTable));
-  return Object.fromEntries(TABLES.map((t,i)=>[t, results[i]]));
+  // Taxonomía de rubros: si falla, el mapa igual carga, pero lo avisa en rojo.
+  const taxonomia = Promise.all([
+    fetchTable('market_rubros', 'select=rubro,rubro_canonico,zona,color'),
+    fetchTable('market_zonas', 'select=zona,color&order=sort_order'),
+  ]).then(([rubros, zonas])=>({rubros, zonas}), e=>({error: (e && e.message) ? e.message : String(e)}));
+  const [results, tax] = await Promise.all([Promise.all(TABLES.map(t=>fetchTable(t))), taxonomia]);
+  const raw = Object.fromEntries(TABLES.map((t,i)=>[t, results[i]]));
+  if(tax.error){ console.error('No se pudo cargar la taxonomía de rubros:', tax.error); raw.taxonomiaError = tax.error; }
+  else { raw.market_rubros = tax.rubros; raw.market_zonas = tax.zonas; }
+  return raw;
 }
 
 /* Arma una fila de chips; conserva el chip activo si sigue existiendo. */
 function fillChips(row, values, attr, labelFn, current){
-  row.innerHTML = '';
+  row.replaceChildren();
   const active = values.includes(current) ? current : values[0];
   values.forEach(v=>{
     const b = document.createElement('button');
@@ -1336,6 +1351,14 @@ function fillChips(row, values, attr, labelFn, current){
 
 /* Convierte las filas crudas de Supabase en las estructuras que usan las vistas. */
 function applyData(raw){
+  rubroInfo = {};
+  zoneColors = { [SIN_CLASIFICAR]: SIN_CLASIFICAR_COLOR };
+  taxonomiaError = raw.taxonomiaError || null;
+  if(!taxonomiaError){
+    (raw.market_zonas || []).forEach(z=>{ zoneColors[z.zona] = z.color; });
+    (raw.market_rubros || []).forEach(r=>{ rubroInfo[r.rubro] = { canonico:r.rubro_canonico, zona:r.zona, color:r.color }; });
+  }
+
   const companiesByGroup = {};
   raw.market_companies.forEach(c=>{
     (companiesByGroup[c.group_id] ||= []).push({ nombre:c.nombre, rubro:c.rubro, badge:c.badge });
@@ -1365,10 +1388,13 @@ function applyData(raw){
   allLeaves = buildAllLeaves();
   competenciaIndex = buildCompetenciaIndex();
   rubroKeys = Object.keys(competenciaIndex).sort((a,b)=> competenciaIndex[b].length - competenciaIndex[a].length);
-  activeCompRubro = fillChips(chipRowComp, rubroKeys, 'rubro', k=>({text: k + " (" + competenciaIndex[k].length + ")"}), activeCompRubro);
+  const compDefault = rubroKeys.includes(activeCompRubro) ? activeCompRubro : (rubroKeys.find(k=> !k.startsWith(SIN_CLASIFICAR)) || rubroKeys[0]);
+  activeCompRubro = fillChips(chipRowComp, rubroKeys, 'rubro', k=>({text: k + " (" + competenciaIndex[k].length + ")"}), compDefault);
 
   zonalLeaves = allLeaves;
-  zonalZones = ["todas", ...new Set(zonalLeaves.map(l=>l.zone))];
+  const zonaOrden = Object.keys(zoneColors).filter(z=> z!==SIN_CLASIFICAR);
+  const zonasUsadas = new Set(zonalLeaves.map(l=>l.zone));
+  zonalZones = ["todas", ...zonaOrden.filter(z=>zonasUsadas.has(z)), ...(zonasUsadas.has(SIN_CLASIFICAR) ? [SIN_CLASIFICAR] : [])];
   activeZone = fillChips(chipRowZonal, zonalZones, 'zone', z=> z==="todas" ? {text:"Todas las zonas"} : {text:z, color:zoneColors[z]||'#5B6B7C'}, activeZone);
 }
 
@@ -1402,9 +1428,9 @@ async function boot(){
       return;
     }
     document.getElementById('counter').textContent = 'Error al cargar datos';
-    const box = document.getElementById('resumen-scroll');
-    box.innerHTML = '';
-    box.appendChild(el('div','mg-caveat','No se pudieron cargar los datos desde Supabase. Revisá la conexión a internet y volvé a cargar la página. Detalle: ' + (err && err.message ? err.message : String(err))));
+    document.getElementById('resumen-scroll').replaceChildren(h('div','mg-caveat',
+      'No se pudieron cargar los datos desde Supabase. Revisá la conexión a internet y volvé a cargar la página. Detalle: '
+      + (err && err.message ? err.message : String(err))));
   }
 }
 boot();
