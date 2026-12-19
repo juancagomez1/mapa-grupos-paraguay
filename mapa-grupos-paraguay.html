@@ -289,6 +289,20 @@
   #panel .empresa.link .empresa-nombre::after{content:' ›';color:var(--slate);}
   .p-grupo-link{color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:2px;}
 
+  /* --- Alertas: empresas en problemas (se ven en gris, quedan como registro) --- */
+  #alertas-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 16px 30px;}
+  .sit-tag{display:inline-block;font-family:'IBM Plex Mono';font-size:9.5px;padding:1px 7px;border-radius:99px;border:1px solid rgba(160,164,170,0.55);color:#C9CCD1;background:rgba(120,124,130,0.18);white-space:nowrap;vertical-align:middle;margin-left:6px;}
+  .al-card{background:rgba(120,124,130,0.10);border:1px solid rgba(160,164,170,0.30);border-radius:10px;padding:11px 14px;margin-bottom:10px;filter:grayscale(1);}
+  .al-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin-bottom:6px;}
+  .al-nombre{font-weight:600;font-size:13.5px;color:#D5D7DB;}
+  .al-nombre.link{cursor:pointer;text-decoration:underline;text-underline-offset:2px;}
+  .al-sub{font-size:11px;color:var(--slate);}
+  .al-ev{border-left:2px solid rgba(160,164,170,0.45);padding:2px 0 6px 10px;margin:4px 0 0 2px;}
+  .al-ev-top{font-size:11px;color:var(--paper-dim);font-family:'IBM Plex Mono';}
+  .al-ev-tit{font-size:12.5px;color:#D5D7DB;margin:1px 0 2px;}
+  .al-ev-det{font-size:11.5px;color:var(--paper-dim);line-height:1.45;}
+  .empresa.en-problemas .empresa-nombre{color:#A9ADB3;}
+
   /* --- Personas (directorio para ternas) --- */
   #controls-personas{flex:0 0 auto;padding:10px 12px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
   #controls-personas input[type=text],#controls-personas select{background:var(--ink-2);border:1px solid var(--line);border-radius:99px;padding:6px 11px;color:var(--paper);font-size:12px;outline:none;max-width:100%;}
@@ -354,6 +368,7 @@
     <button class="tab" role="tab" id="tab-zonal" aria-controls="view-zonal" aria-selected="false" tabindex="-1" data-tab="zonal">Zonal</button>
     <button class="tab" role="tab" id="tab-personas" aria-controls="view-personas" aria-selected="false" tabindex="-1" data-tab="personas">Personas</button>
     <button class="tab" role="tab" id="tab-panorama" aria-controls="view-panorama" aria-selected="false" tabindex="-1" data-tab="panorama">Panorama</button>
+    <button class="tab" role="tab" id="tab-alertas" aria-controls="view-alertas" aria-selected="false" tabindex="-1" data-tab="alertas">Alertas</button>
     <button id="exportBtn" title="Exportar todo el dataset a JSON" aria-label="Descargar todos los datos en formato JSON"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="lbl">JSON</span></button>
   </nav>
 
@@ -368,6 +383,11 @@
   <!-- TAB 5: panorama competitivo — actores independientes fuera de los grupos familiares -->
   <div id="view-panorama" class="view" role="tabpanel" aria-labelledby="tab-panorama">
     <div id="panorama-scroll"></div>
+  </div>
+
+  <!-- TAB: alertas — empresas que dejaron de pagar, bajaron de calificación, quebraron o cerraron -->
+  <div id="view-alertas" class="view" role="tabpanel" aria-labelledby="tab-alertas">
+    <div id="alertas-scroll"></div>
   </div>
 
   <!-- TAB 0: resumen ejecutivo -->
@@ -636,6 +656,7 @@ function renderActive(){
   if(activeTab==='zonal') renderZonal();
   if(activeTab==='personas') renderPersonas();
   if(activeTab==='panorama') renderPanorama();
+  if(activeTab==='alertas') renderAlertas();
 }
 function selectTab(t, focus){
   tabs.forEach(x=>{
@@ -771,8 +792,8 @@ function renderGrupos(){
   );
   node.on("click",(event,d)=>openPanel(d));
   makeKeyboardable(node, d=> d.grupo + ', ' + d.rubro + ', ' + d.empresas.length + ' empresas mapeadas. Abrir detalle', d=>openPanel(d));
-  node.select("title").text(d=> d.grupo + ' · ' + d.rubro + ' · ' + d.empresas.length + ' empresas');
-  node.select("circle").attr("r", d=>d.r).attr("fill", d=>colorFor(d.rubro));
+  node.select("title").text(d=> d.grupo + ' · ' + d.rubro + ' · ' + d.empresas.length + ' empresas' + (d.situacion ? ' · ' + SITUACION_LABEL[d.situacion] : ''));
+  node.select("circle").attr("r", d=>d.r).attr("fill", d=> d.situacion ? SIT_GRAY : colorFor(d.rubro));
   // nombre ajustado al ancho de la burbuja (sin "Grupo " y recortado si no entra)
   const fitName = d=>{
     const fs = Math.max(9, Math.min(15, d.r*0.23));
@@ -897,14 +918,16 @@ function buildAllLeaves(){
   const leaves = [];
   data.forEach(g=> g.empresas.forEach(e=> leaves.push({
     name:e.nombre, rubro:e.rubro, canon:canonOf(e.rubro), zone:zoneOf(e.rubro), source:'grupo', grupo:g,
-    color:grupoColor(g.grupo), badge:e.badge,
+    id:e.id, situacion:e.situacion,
+    color: e.situacion ? SIT_GRAY : grupoColor(g.grupo), badge:e.badge,
     fuente:e.fuente, fuente_url:e.fuente_url, verificado_at:e.verificado_at
   })));
   independientes.forEach(sec=> sec.items.forEach(it=>{
     const rubro = it.rubro || sec.rubro, zone = zoneOf(rubro);
     leaves.push({
       name:it.nombre, rubro, canon:canonOf(rubro), zone, source:'independiente', grupo:null,
-      color: mutedZoneColor(zone), nota:it.nota, badge:it.badge,
+      id:it.id, situacion:it.situacion,
+      color: it.situacion ? SIT_GRAY : mutedZoneColor(zone), nota:it.nota, badge:it.badge,
       fuente:it.fuente, fuente_url:it.fuente_url, verificado_at:it.verificado_at
     });
   }));
@@ -1075,6 +1098,16 @@ function renderResumen(){
     stat(totalEmpresas, 'Empresas identificadas'),
     stat(conM_A, 'Con M&A reciente (2023+)', maTitle),
     stat(conAlerta, 'Con alerta de due diligence')));
+  // empresas en problemas: aviso con enlace a la pestaña Alertas
+  const enProblemas = countEnProblemas();
+  if(enProblemas){
+    const av = h('div','mg-caveat clickable', '⚠️ ' + enProblemas + (enProblemas===1 ? ' empresa o grupo con' : ' empresas o grupos con') +
+      ' problemas recientes (impagos, bajas de calificación, intervención o quiebra). Ver la pestaña Alertas ›');
+    av.style.cursor = 'pointer';
+    av.addEventListener('click', ()=>{ switchTab('alertas'); setRoute('#alertas'); });
+    makeClickable(av, 'Ver la pestaña Alertas', ()=>{ switchTab('alertas'); setRoute('#alertas'); });
+    el.appendChild(av);
+  }
   // fila "para revisar": se completa en renderResumenCalidad
   const quick = h('div','rs-stat-grid three');
   el.appendChild(quick);
@@ -1456,7 +1489,7 @@ function renderZonal(){
 
   leaf.append("rect").attr("class","zn-cell")
     .attr("width",d=>Math.max(0,d.x1-d.x0)).attr("height",d=>Math.max(0,d.y1-d.y0))
-    .attr("fill",d=>cellColor(d.data)).attr("opacity",d=> d.data.source==='independiente' ? 0.5 : 0.9)
+    .attr("fill",d=> d.data.situacion ? SIT_GRAY : cellColor(d.data)).attr("opacity",d=> d.data.source==='independiente' ? 0.5 : 0.9)
     .attr("stroke-dasharray", d=> d.data.source==='independiente' ? "3 2" : null)
     .style("stroke", d=> d.data.source==='independiente' ? "rgba(231,237,236,0.55)" : null)
     .style("stroke-width", d=> d.data.source==='independiente' ? "1px" : null);
@@ -1487,6 +1520,7 @@ function companyRow(leaf, subText){
   const div = domEl('div','empresa link');
   const nm = domEl('div','empresa-nombre', leaf.name);
   const bd = badgeEl(leaf.badge); if(bd) nm.appendChild(bd);
+  const st = sitTag(leaf.situacion); if(st){ nm.appendChild(st); div.classList.add('en-problemas'); }
   div.appendChild(nm);
   div.appendChild(domEl('div','empresa-rubro', subText));
   div.addEventListener('click', ()=>openLeafPanel(leaf));
@@ -1511,6 +1545,7 @@ function openLeafPanel(leaf){
   const notaEl = document.getElementById('p-nota');
   const empresasEl = document.getElementById('p-empresas');
   empresasEl.replaceChildren();
+  appendAlertSection(empresasEl, alertas.filter(a=> leaf.source==='grupo' ? a.company_id===leaf.id : a.independent_item_id===leaf.id), leaf.situacion);
 
   const badgeTxt = leaf.badge ? (leaf.badge==='gptw' ? 'Reconocida como Great Place to Work.' : 'Reconocida en rankings de Top of Mind.') : '';
 
@@ -1612,6 +1647,101 @@ function sectorRow(name, pct, color, count){
   return h('div','rs-sector-row', h('div','rs-sector-name', name), h('div','rs-sector-track', fill), h('div','rs-sector-count', count));
 }
 
+/* =========================================================================
+   TAB — Alertas: empresas en problemas. No se borran: quedan como registro,
+   en gris, con fecha y fuente de cada hecho (tabla market_alertas).
+   ========================================================================= */
+const SIT_GRAY = '#6B6F75';
+const SITUACION_LABEL = {
+  en_alerta:'Bajó de calificación', en_default:'Dejó de pagar', en_convocatoria:'Convocatoria de acreedores',
+  intervenida:'Intervenida', en_quiebra:'Quiebra en trámite', cerrada:'Cerrada'
+};
+const ALERTA_TIPO_LABEL = {
+  impago:'Impago', baja_calificacion:'Baja de calificación', suspension:'Suspensión',
+  convocatoria_acreedores:'Convocatoria de acreedores', reestructuracion:'Reestructuración de deuda',
+  intervencion:'Intervención', quiebra:'Quiebra', cierre:'Cierre', otro:'Otro'
+};
+let alertas = [], alertasError = null;
+function sitTag(sit){
+  if(!sit) return null;
+  const t = domEl('span','sit-tag', SITUACION_LABEL[sit] || sit);
+  t.title = 'Ver detalle en la pestaña Alertas';
+  return t;
+}
+function countEnProblemas(){
+  const conSit = data.filter(g=>g.situacion).length + allLeaves.filter(l=>l.situacion).length;
+  const fuera = new Set(alertas.filter(a=> a.empresa_texto && !a.company_id && !a.group_id && !a.independent_item_id).map(a=>a.empresa_texto)).size;
+  return conSit + fuera;
+}
+function fmtFecha(f){
+  const d = new Date(String(f).slice(0,10) + 'T00:00:00');
+  return isNaN(d) ? String(f) : d.toLocaleDateString('es-PY', {day:'2-digit', month:'2-digit', year:'numeric'});
+}
+function alertaEvent(a){
+  const top = domEl('div','al-ev-top', fmtFecha(a.fecha) + ' · ' + (ALERTA_TIPO_LABEL[a.tipo] || a.tipo) +
+    (a.calificacion_antes || a.calificacion_despues ? ' · ' + (a.calificacion_antes || '?') + ' → ' + (a.calificacion_despues || '?') : ''));
+  const ev = h('div','al-ev', top, h('div','al-ev-tit', a.titulo), a.detalle ? h('div','al-ev-det', a.detalle) : null);
+  const src = domEl('div','src-line');
+  const addSrc = (txt, url)=>{
+    if(!txt) return;
+    const u = safeUrl(url);
+    if(u){ const l = domEl('a', null, txt); l.href = u; l.target = '_blank'; l.rel = 'noopener noreferrer'; src.appendChild(l); }
+    else src.appendChild(domEl('span', null, txt));
+  };
+  src.appendChild(domEl('span', null, 'Fuente:'));
+  addSrc(a.fuente, a.fuente_url);
+  if(a.fuente_2){ src.appendChild(domEl('span', null, '· contrastado con')); addSrc(a.fuente_2, a.fuente_url_2); }
+  ev.appendChild(src);
+  return ev;
+}
+/* En las fichas: los hechos de esa empresa o grupo, arriba de todo. */
+function appendAlertSection(container, list, situacion){
+  if(!list.length && !situacion) return;
+  container.appendChild(domEl('div','mg-section-title', 'Alertas' + (list.length ? ' (' + list.length + ')' : '')));
+  const card = h('div','al-card', situacion ? h('div','al-head', h('span','al-sub','Situación actual:'), sitTag(situacion)) : null);
+  [...list].sort((a,b)=> String(b.fecha).localeCompare(String(a.fecha))).forEach(a=> card.appendChild(alertaEvent(a)));
+  container.appendChild(card);
+}
+function renderAlertas(){
+  const el = document.getElementById('alertas-scroll');
+  el.replaceChildren();
+  el.appendChild(h('div','mg-caveat',
+    'Empresas que dejaron de pagar, bajaron de calificación, fueron intervenidas, pidieron convocatoria de acreedores, quebraron o cerraron. ' +
+    'No se borran del mapa: quedan en gris como registro, con la fecha y la fuente de cada hecho. Las más recientes, arriba.'));
+  if(alertasError){
+    el.appendChild(h('div','mg-caveat aviso-rubros', '⚠️ No se pudieron cargar las alertas (market_alertas): ' + alertasError +
+      '. Falta aplicar supabase/migrations/20261219000000_alertas_empresas.sql en Supabase.'));
+    document.getElementById('counter').textContent = 'Alertas: sin datos';
+    return;
+  }
+  // una tarjeta por empresa o grupo, ordenadas por su hecho más reciente
+  const groupById = new Map(data.map(g=>[g.id, g]));
+  const leafById = new Map(allLeaves.filter(l=>l.source==='grupo').map(l=>[l.id, l]));
+  const itemById = new Map(allLeaves.filter(l=>l.source==='independiente').map(l=>[l.id, l]));
+  const cards = new Map();
+  const keyOf = a=> a.company_id ? 'c' + a.company_id : a.independent_item_id ? 'i' + a.independent_item_id : a.group_id ? 'g' + a.group_id : 't' + a.empresa_texto;
+  [...alertas].sort((a,b)=> String(b.fecha).localeCompare(String(a.fecha)))
+    .forEach(a=>{ const k = keyOf(a); if(!cards.has(k)) cards.set(k, []); cards.get(k).push(a); });
+  // también las que tienen situación cargada pero todavía sin hechos
+  data.forEach(g=>{ if(g.situacion && !cards.has('g' + g.id)) cards.set('g' + g.id, []); });
+  allLeaves.forEach(l=>{ const k = (l.source==='grupo' ? 'c' : 'i') + l.id; if(l.situacion && !cards.has(k)) cards.set(k, []); });
+  const ordered = [...cards.entries()].sort((x,y)=> String((y[1][0]||{}).fecha||'').localeCompare(String((x[1][0]||{}).fecha||'')));
+  document.getElementById('counter').textContent = ordered.length + (ordered.length===1 ? ' empresa con alertas' : ' empresas con alertas');
+  if(!ordered.length){ el.appendChild(h('div','mg-caveat','Sin alertas registradas.')); return; }
+  ordered.forEach(([k, list])=>{
+    let nombre, sub, sit = null, open = null;
+    if(k[0]==='g'){ const g = groupById.get(Number(k.slice(1))); nombre = g ? g.grupo : 'Grupo'; sub = 'Grupo económico'; sit = g && g.situacion; if(g) open = ()=>openPanel(g); }
+    else if(k[0]==='c'){ const l = leafById.get(Number(k.slice(1))); nombre = l ? l.name : 'Empresa'; sub = l ? 'Empresa de ' + l.grupo.grupo : ''; sit = l && l.situacion; if(l) open = ()=>openLeafPanel(l); }
+    else if(k[0]==='i'){ const l = itemById.get(Number(k.slice(1))); nombre = l ? l.name : 'Empresa'; sub = 'Independiente'; sit = l && l.situacion; if(l) open = ()=>openLeafPanel(l); }
+    else { nombre = k.slice(1); sub = 'Fuera del mapa (emisora de la bolsa)'; }
+    const nm = domEl('span','al-nombre' + (open ? ' link' : ''), nombre);
+    if(open){ nm.addEventListener('click', open); makeClickable(nm, 'Abrir ficha de ' + nombre, open); }
+    const card = h('div','al-card', h('div','al-head', nm, sitTag(sit), h('span','al-sub', sub)));
+    list.forEach(a=> card.appendChild(alertaEvent(a)));
+    el.appendChild(card);
+  });
+}
+
 function renderPanorama(){
   document.getElementById('counter').textContent = "Actores independientes del mercado";
   const el = document.getElementById('panorama-scroll');
@@ -1642,8 +1772,9 @@ function domEl(tag, cls, text){
 function normTxt(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
 function safeUrl(u){ return typeof u==='string' && /^https:\/\//i.test(u) ? u : null; }
 
-/* Antigüedad de la verificación. Umbral de 6 meses = el mismo que usa la
-   vista v_registros_sin_verificar en Supabase (180 días). */
+/* Antigüedad de la verificación. Pedido de juan: datos de no más de 3 meses.
+   Umbral de 3 meses = el mismo que usa la vista v_registros_sin_verificar
+   en Supabase (90 días). De 3 a 6 meses: "revisar". Más de 6: desactualizado. */
 function freshness(dateStr){
   if(!dateStr) return {key:'none', cls:'fr-none', txt:'Sin verificar', title:'Nadie confirmó todavía este dato contra una fuente.'};
   const d = new Date(String(dateStr).slice(0,10) + 'T00:00:00');
@@ -1651,8 +1782,8 @@ function freshness(dateStr){
   const months = Math.max(0, Math.floor((Date.now() - d.getTime()) / (30.44*24*3600*1000)));
   const base = months < 1 ? 'Verificado este mes' : ('Verificado hace ' + months + (months===1?' mes':' meses'));
   const title = 'Verificado el ' + d.toLocaleDateString('es-PY');
-  if(months < 6)  return {key:'ok',    cls:'fr-ok',    txt:base, title};
-  if(months < 12) return {key:'viejo', cls:'fr-old',   txt:base + ' · revisar', title};
+  if(months < 3)  return {key:'ok',    cls:'fr-ok',    txt:base, title};
+  if(months < 6)  return {key:'viejo', cls:'fr-old',   txt:base + ' · revisar', title};
   return               {key:'viejo', cls:'fr-stale', txt:base + ' · desactualizado', title};
 }
 function freshChip(dateStr){
@@ -1837,6 +1968,7 @@ function openPanel(d){
   notaEl.style.display = 'block';
   const cont = document.getElementById('p-empresas');
   cont.replaceChildren();
+  appendAlertSection(cont, alertas.filter(a=> a.group_id===d.id || d.empresas.some(e=> e.id===a.company_id)), d.situacion);
   cont.appendChild(domEl('div','mg-section-title','Empresas del grupo (' + d.empresas.length + ')'));
   allLeaves.filter(l=>l.grupo===d).forEach(l=> cont.appendChild(companyRow(l, l.rubro)));
   appendPeopleSection(cont, peoplePositions.filter(p=>p.grupo===d.grupo), 'Personas del grupo');
@@ -1898,7 +2030,9 @@ async function fetchAll(){
   const propuestas = fetchTable('market_update_proposals',
     'select=id,entity_type,entity_ref,campo,valor_propuesto,motivo,fuente,created_at&status=eq.pendiente&order=created_at.desc&limit=' + PROPUESTAS_MAX)
     .then(rows=>({rows}), e=>({error: errMsg(e)}));
-  const [results, tax, per, prop] = await Promise.all([Promise.all(TABLES.map(t=>fetchTable(t))), taxonomia, personas, propuestas]);
+  const alertas = fetchTable('market_alertas', 'select=*&order=fecha.desc')
+    .then(rows=>({rows}), e=>({error: errMsg(e)}));
+  const [results, tax, per, prop, ale] = await Promise.all([Promise.all(TABLES.map(t=>fetchTable(t))), taxonomia, personas, propuestas, alertas]);
   const raw = Object.fromEntries(TABLES.map((t,i)=>[t, results[i]]));
   if(tax.error){ console.error('No se pudo cargar la taxonomía de rubros:', tax.error); raw.taxonomiaError = tax.error; }
   else { raw.market_rubros = tax.rubros; raw.market_zonas = tax.zonas; }
@@ -1906,6 +2040,8 @@ async function fetchAll(){
   else { raw.v_people_positions = per.pp; raw.market_people = per.pe; raw.market_positions = per.po; }
   if(prop.error){ console.error('No se pudieron cargar las propuestas:', prop.error); raw.propuestasError = prop.error; }
   else raw.market_update_proposals = prop.rows;
+  if(ale.error){ console.error('No se pudieron cargar las alertas:', ale.error); raw.alertasError = ale.error; }
+  else raw.market_alertas = ale.rows;
   return raw;
 }
 
@@ -1939,10 +2075,11 @@ function applyData(raw){
 
   const companiesByGroup = {};
   raw.market_companies.forEach(c=>{
-    (companiesByGroup[c.group_id] ||= []).push({ nombre:c.nombre, rubro:c.rubro, badge:c.badge,
+    (companiesByGroup[c.group_id] ||= []).push({ id:c.id, situacion:c.situacion || null, nombre:c.nombre, rubro:c.rubro, badge:c.badge,
       fuente:c.fuente, fuente_url:c.fuente_url, verificado_at:c.verificado_at });
   });
   data = raw.market_groups.map(g=>({
+    id: g.id, situacion: g.situacion || null,
     grupo: g.name, rubro: g.rubro,
     empleados: g.empleados, facturacion: g.facturacion, liderazgo: g.liderazgo,
     notaRRHH: g.nota_rrhh, maReciente: g.ma_reciente,
@@ -1952,7 +2089,7 @@ function applyData(raw){
 
   const itemsBySection = {};
   raw.market_independent_items.forEach(it=>{
-    (itemsBySection[it.section_id] ||= []).push({ nombre:it.nombre, rubro:it.rubro, nota:it.nota, badge:it.badge,
+    (itemsBySection[it.section_id] ||= []).push({ id:it.id, situacion:it.situacion || null, nombre:it.nombre, rubro:it.rubro, nota:it.nota, badge:it.badge,
       fuente:it.fuente, fuente_url:it.fuente_url, verificado_at:it.verificado_at });
   });
   independientes = raw.market_independent_sections.map(s=>({ rubro: s.rubro, items: itemsBySection[s.id] || [] }));
@@ -1977,6 +2114,10 @@ function applyData(raw){
   const zonasUsadas = new Set(zonalLeaves.map(l=>l.zone));
   zonalZones = ["todas", ...zonaOrden.filter(z=>zonasUsadas.has(z)), ...(zonasUsadas.has(SIN_CLASIFICAR) ? [SIN_CLASIFICAR] : [])];
   activeZone = fillChips(chipRowZonal, zonalZones, 'zone', z=> z==="todas" ? {text:"Todas las zonas"} : {text:z, color:zoneColors[z]||'#5B6B7C'}, activeZone);
+
+  // --- alertas (empresas en problemas) ---
+  alertasError = raw.alertasError || null;
+  alertas = raw.market_alertas || [];
 
   // --- personas, cargos y propuestas ---
   peopleError = raw.personasError || null;

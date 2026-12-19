@@ -133,10 +133,18 @@ begin
     ($t$Ana María Yakisich de Vierci$t$, null, true, $t$Accionista indirecta vía FVD Paraguay S.A. (41,60% de FVD, que tiene el 44% del banco)$t$, 'accionista', $t$Grupo Vierci (A.J. Vierci)$t$, $t$Banco GNB%$t$, null,
      $t$Banco GNB Paraguay — Nómina de Accionistas (03/11/2025)$t$, $t$https://www.bancognb.com.py/public/media/nomina_accionistas/GNB-NominadeAccionistas-03-11-2025.pdf$t$, date '2025-11-03'),
 
+    -- Gerencia y directorio (La Nación, 13/03/2026)
+    ($t$Lilian Villalba$t$, null, false, $t$Gerente General$t$, 'c_level', $t$Grupo Vierci (A.J. Vierci)$t$, $t$Banco GNB%$t$, $t$Antes Gerente de Desarrollo de Negocios e Innovación del mismo banco; pasó por Citibank y HSBC.$t$,
+     $t$La Nación, 13/03/2026$t$, $t$https://www.lanacion.com.py/negocios_edicion_impresa/2026/03/13/banco-gnb-paraguay-presento-a-su-nueva-gerente-general/$t$, date '2026-03-13'),
+    ($t$Osvaldo Serafini$t$, null, false, $t$Vicepresidente del Directorio$t$, 'directorio', $t$Grupo Vierci (A.J. Vierci)$t$, $t$Banco GNB%$t$, null,
+     $t$La Nación, 13/03/2026$t$, $t$https://www.lanacion.com.py/negocios_edicion_impresa/2026/03/13/banco-gnb-paraguay-presento-a-su-nueva-gerente-general/$t$, date '2026-03-13'),
+
     -- ---------------------------------------------------------------- Banco Basa (Grupo Cartes)
+    ($t$Fernando Paciello$t$, null, false, $t$Gerente General$t$, 'c_level', $t$Grupo Cartes / Cartes Montaña$t$, $t$Banco Basa%$t$, null,
+     $t$InfoNegocios, 24/11/2026$t$, $t$https://infonegocios.com.py/y-ademas/banco-basa-enfoca-su-nueva-estrategia-en-el-apoyo-a-empresas-impulsoras-del-crecimiento-economico-y-la-generacion-de-empleo$t$, date '2026-11-24'),
     ($t$Germán Rojas$t$, null, false, $t$Presidente del Directorio$t$, 'directorio', $t$Grupo Cartes / Cartes Montaña$t$, $t$Banco Basa%$t$, null,
      $t$La Nación, 11/06/2026 (presentación de la Memoria de Sostenibilidad 2025)$t$, $t$https://www.lanacion.com.py/negocios/2026/06/10/banco-basa-presenta-su-memoria-de-sostenibilidad-con-foco-en-la-digitalizacion-y-las-mipymes/$t$, date '2026-06-11'),
-    ($t$Claudio Laterza$t$, null, false, $t$Gerente General$t$, 'c_level', $t$Grupo Cartes / Cartes Montaña$t$, $t$Banco Basa%$t$, $t$Nombrado en ago. 2023; antes Gerente de Desarrollo de Negocios, Procesos y Productos. Confirmar que sigue en el cargo.$t$,
+    ($t$Claudio Laterza$t$, null, false, $t$Gerente General$t$, 'c_level', $t$Grupo Cartes / Cartes Montaña$t$, $t$Banco Basa%$t$, $t$Gerente General desde ago. 2023 (antes Gerente de Desarrollo de Negocios, Procesos y Productos). En nov. 2026 el Gerente General ya es Fernando Paciello: se guarda como historial.$t$,
      $t$InfoNegocios, 08/08/2023$t$, $t$https://infonegocios.com.py/y-ademas/claudio-laterza-basa-casi-triplico-sus-clientes-nos-da-la-pauta-de-que-estamos-en-el-camino-correcto$t$, date '2023-08-08'),
 
     -- ---------------------------------------------------------------- Cementos Concepción (CECON, Grupo Cartes)
@@ -213,6 +221,10 @@ begin
     end if;
   end loop;
 
+  -- Claudio Laterza ya no es Gerente General de Basa (InfoNegocios, 24/11/2026): historial.
+  update market_positions set actual = false
+   where actual and fuente_url = 'https://infonegocios.com.py/y-ademas/claudio-laterza-basa-casi-triplico-sus-clientes-nos-da-la-pauta-de-que-estamos-en-el-camino-correcto';
+
   -- ------------------------------------------------------------ Escala: empleados
   -- Banco Basa: 452 colaboradores según su Memoria de Sostenibilidad 2025.
   if not exists (select 1 from market_scale where empresa = 'Banco Basa' and dato ilike '%452 colaboradores%') then
@@ -229,10 +241,10 @@ end $$;
 -- =========================================================================
 -- Verificación (es lo que se ve al terminar de correr): una fila por empresa.
 -- Esperado en la primera corrida: ueno bank 18 · Grupo Vázquez (accionistas) 5
--- · Banco Atlas 18 · Banco GNB 2 · Banco Basa 2 · Cementos Concepción 2
+-- · Banco Atlas 18 · Banco GNB 4 · Banco Basa 3 · Cementos Concepción 2
 -- · Indel 2. "sin_empresa_en_mapa" debería ser 0 en todas.
 -- Total en la base tras la primera corrida (partiendo de 42 personas / 43 cargos):
--- 85 personas y 92 cargos. Si se corre de nuevo, los números no cambian.
+-- 88 personas y 95 cargos. Si se corre de nuevo, los números no cambian.
 -- =========================================================================
 select coalesce(mc.nombre, mg.name || ' (a nivel grupo)') as empresa,
        count(*)                                           as cargos_cargados,
@@ -246,6 +258,8 @@ select coalesce(mc.nombre, mg.name || ' (a nivel grupo)') as empresa,
    'https://ueno.com.py/wp-content/uploads/2024/11/Programa-de-Emision-Global-de-Bonos-Financieros-G2.pdf',
    'https://www.bancoatlas.com.py/web/Informe%20de%20Gobierno%20Corporativo%202025.pdf',
    'https://www.bancognb.com.py/public/media/nomina_accionistas/GNB-NominadeAccionistas-03-11-2025.pdf',
+   'https://www.lanacion.com.py/negocios_edicion_impresa/2026/03/13/banco-gnb-paraguay-presento-a-su-nueva-gerente-general/',
+   'https://infonegocios.com.py/y-ademas/banco-basa-enfoca-su-nueva-estrategia-en-el-apoyo-a-empresas-impulsoras-del-crecimiento-economico-y-la-generacion-de-empleo',
    'https://www.lanacion.com.py/negocios/2026/06/10/banco-basa-presenta-su-memoria-de-sostenibilidad-con-foco-en-la-digitalizacion-y-las-mipymes/',
    'https://infonegocios.com.py/y-ademas/claudio-laterza-basa-casi-triplico-sus-clientes-nos-da-la-pauta-de-que-estamos-en-el-camino-correcto',
    'https://www.bcp.gov.py/web/institucional/emisores')
