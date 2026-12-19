@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Cazador de LinkedIn — Mapa de Grupos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Herramienta interna. Misma paleta clara del mapa. Todo corre en el navegador:
+     los archivos de LinkedIn NO se suben a ningún lado. */
+  :root{
+    --ink:#F4F1EB; --card:#FFFFFF; --paper:#23201C; --dim:#5F5850;
+    --accent:#C2552D; --teal:#2F7A72; --line:rgba(35,32,28,0.12); --warn:#9A6A00; --gray:#8a837b;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ink);color:var(--paper);font-family:Inter,system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.45;}
+  main{max-width:1040px;margin:0 auto;padding:20px 16px 60px;}
+  h1{font-size:22px;margin:0 0 4px;}
+  h2{font-size:17px;margin:26px 0 8px;}
+  p{margin:6px 0;}
+  .sub{color:var(--dim);margin:0 0 16px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0;}
+  .privacy{border-left:4px solid var(--teal);}
+  .steps{margin:6px 0 0 0;padding-left:20px;color:var(--dim);}
+  .steps li{margin:3px 0;}
+  button,.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--paper);border-radius:99px;padding:7px 14px;cursor:pointer;}
+  button:hover{border-color:var(--dim);}
+  button.primary{background:var(--paper);color:#fff;border-color:var(--paper);}
+  button.ok{border-color:var(--teal);color:var(--teal);}
+  button.ok.on{background:var(--teal);color:#fff;}
+  button.no.on{background:var(--gray);color:#fff;border-color:var(--gray);}
+  button:disabled{opacity:.45;cursor:default;}
+  input[type=text],select{font:inherit;font-size:14px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--paper);max-width:100%;}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-top:20px;overflow-x:auto;}
+  .tab{background:none;border:none;border-bottom:2px solid transparent;border-radius:0;padding:9px 13px;color:var(--dim);font-weight:500;white-space:nowrap;}
+  .tab.active{color:var(--paper);border-bottom-color:var(--accent);font-weight:600;}
+  .view{display:none;}
+  .view.active{display:block;}
+  .muted{color:var(--dim);font-size:13.5px;}
+  .pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim);margin-left:4px;}
+  .pill.warn{color:var(--warn);border-color:var(--warn);}
+  .pill.gray{background:#eee;}
+  .pill.new{color:var(--teal);border-color:var(--teal);}
+  .grp{margin:14px 0 4px;font-weight:600;}
+  .grp.caido{color:var(--gray);}
+  ul.people{list-style:none;margin:0;padding:0;}
+  ul.people li{padding:6px 0;border-bottom:1px solid var(--line);}
+  .q{display:grid;grid-template-columns:1fr auto;gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--line);}
+  .q .who{font-weight:600;}
+  .q .ctl{display:flex;gap:6px;align-items:start;}
+  .q .edit{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;}
+  .q.descartado{opacity:.5;}
+  textarea{width:100%;min-height:260px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:10px;}
+  .files li{margin:3px 0;}
+  .err{color:#a33;}
+  a{color:var(--teal);}
+  @media (max-width:640px){ .q{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cazador de LinkedIn</h1>
+  <p class="sub">Cruza tu red de LinkedIn (y la de tu equipo) con el mapa: quién conocés en cada grupo, qué ejecutivos faltan en la base y qué empresas todavía no están mapeadas.</p>
+
+  <div class="card privacy">
+    <strong>Tus datos no salen de esta computadora.</strong>
+    <p class="muted">El archivo se lee acá mismo, en el navegador. No se sube a ningún servidor. Los emails de tus contactos se descartan apenas se lee el archivo. Al mapa solo llega lo que vos aprobás, y solo cargos ejecutivos (dueños, directorio, gerencia), nunca emails ni teléfonos.</p>
+    <div class="row"><button id="wipe">Borrar todo de este navegador</button></div>
+  </div>
+
+  <div class="card">
+    <strong>Paso 1. Bajá tu red de LinkedIn</strong>
+    <ol class="steps">
+      <li>En LinkedIn: <em>Yo → Configuración y privacidad → Privacidad de datos → Obtener una copia de tus datos</em>.</li>
+      <li>Marcá solo <em>Contactos</em> (Connections) y pedí el archivo. Suele llegar al mail en minutos.</li>
+      <li>Abrí el ZIP que te llega y quedate con el archivo <code>Connections.csv</code>.</li>
+      <li>Cada persona del equipo puede hacer lo mismo con su cuenta y pasarte su archivo.</li>
+    </ol>
+    <p style="margin-top:12px"><strong>Paso 2. Cargalo acá</strong></p>
+    <div class="row">
+      <input type="text" id="owner" placeholder="¿De quién es esta red? (ej. Juan)" value="">
+      <input type="file" id="file" accept=".csv,text/csv">
+    </div>
+    <ul class="files muted" id="fileList"></ul>
+    <p id="status" class="muted"></p>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-v="red">Tu red en el mapa</button>
+    <button class="tab" data-v="cola">Para revisar <span id="nCola"></span></button>
+    <button class="tab" data-v="fuera">Empresas fuera del mapa</button>
+    <button class="tab" data-v="sql">Pasar al mapa</button>
+  </div>
+
+  <section class="view active" id="v-red"></section>
+  <section class="view" id="v-cola"></section>
+  <section class="view" id="v-fuera"></section>
+  <section class="view" id="v-sql"></section>
+</main>
+
+<script>
+"use strict";
+/* ------------------------------------------------------------------ config */
+const SUPABASE_URL = "https://yigedbrpvvxjmmrpeifr.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlpZ2VkYnJwdnZ4am1tcnBlaWZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0MDQ1MzYsImV4cCI6MjA5NTk4MDUzNn0.vxT4B41TvesXN9he7IK1YrSBNHSmIAjAlK5fN_d8vW4";
+const LS_KEY = "cazador_linkedin_v1";
+// Niveles que pueden pasar al mapa (público). El resto queda solo en "Tu red".
+const NIVELES_MAPA = ['fundador','directorio','c_level','gerencia'];
+const NIVEL_LABEL = {fundador:'Fundador/a', directorio:'Directorio', c_level:'Primera línea (CEO, CFO…)', gerencia:'Gerencia', jefatura:'Jefatura', representante_legal:'Representante legal', accionista:'Accionista', otro:'Otro'};
+
+/* ------------------------------------------------------------------ helpers */
+function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+function norm(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+// Clave de empresa: sin tildes, sin signos y sin sufijos legales.
+const SUFIJOS = /\b(s\.?\s?a\.?\s?e\.?\s?c\.?\s?a\.?|saeca|s\.?\s?a\.?|s\.?\s?r\.?\s?l\.?|srl|ltda|e\.?\s?i\.?\s?r\.?\s?l\.?|eirl|inc|llc|corp|sociedad anonima|paraguay|py|del paraguay|de paraguay)\b\.?/g;
+function compKey(s){ return norm(s).replace(SUFIJOS,' ').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim(); }
+function sqlStr(s){ return s==null || s==='' ? 'null' : "'" + String(s).replace(/'/g,"''") + "'"; }
+function sqlNum(n){ return n==null ? 'null' : String(Number(n)); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function safeLinkedIn(u){ u=String(u||'').trim(); return /^https:\/\/([a-z]{2,3}\.)?(www\.)?linkedin\.com\/in\/[^\s"'<>]+$/i.test(u) ? u : ''; }
+
+function nivelDe(cargo){
+  const c = ' ' + norm(cargo) + ' ';
+  if(/\b(co-?founder|founder|fundador|fundadora|cofundador)\b/.test(c)) return 'fundador';
+  if(/\b(presidente|presidenta|vicepresidente|chairman|board member|director titular|miembro del directorio|directora? (de|del) directorio|consejero)\b/.test(c)) return 'directorio';
+  if(/\b(ceo|cfo|coo|cto|cio|cmo|chro|cco|cro|chief|gerente general|director general|directora general|country manager|managing director)\b/.test(c)) return 'c_level';
+  if(/\b(gerente|gerenta|manager|head of|director|directora|subgerente)\b/.test(c)) return 'gerencia';
+  if(/\b(jefe|jefa|lead|lider|coordinador|coordinadora|supervisor|supervisora|encargado|encargada)\b/.test(c)) return 'jefatura';
+  return 'otro';
+}
+
+/* CSV con comillas. LinkedIn antepone unas líneas de "Notes:" antes del encabezado. */
+function parseCSV(text){
+  const rows=[]; let row=[], f='', q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=ch; }
+    else if(ch==='"') q=true;
+    else if(ch===','){ row.push(f); f=''; }
+    else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&text[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=''; }
+    else f+=ch;
+  }
+  if(f!==''||row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+function leerConexiones(text){
+  const rows=parseCSV(text.replace(/^\uFEFF/,''));
+  const hi=rows.findIndex(r=> r.some(c=>/^first name$/i.test(c.trim())) && r.some(c=>/^last name$/i.test(c.trim())));
+  if(hi<0) throw new Error('No parece el archivo Connections.csv de LinkedIn (no encuentro las columnas "First Name" y "Last Name").');
+  const H=rows[hi].map(c=>c.trim().toLowerCase());
+  const ix=n=>H.indexOf(n);
+  const iF=ix('first name'), iL=ix('last name'), iU=ix('url'), iC=ix('company'), iP=ix('position'), iD=ix('connected on');
+  // La columna "Email Address" se ignora a propósito: no se lee ni se guarda.
+  const out=[];
+  for(const r of rows.slice(hi+1)){
+    const nombre=[r[iF],r[iL]].map(x=>(x||'').trim()).filter(Boolean).join(' ');
+    if(!nombre) continue;
+    out.push({ nombre, url: iU>=0 ? safeLinkedIn(r[iU]) : '', empresa:(r[iC]||'').trim(), cargo:(r[iP]||'').trim(), desde:(iD>=0?(r[iD]||'').trim():'') });
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ estado */
+// st.redes: [{owner, fecha, n}] ; st.contactos: {key: {nombre,url,empresa,cargo,owners:[..]}}
+// st.dec: {key: {estado:'aprobado'|'descartado', target, nivel, cargo}} ; st.propEmp: {compKey: true}
+let st = cargar();
+function cargar(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)) || nuevo(); }catch(e){ return nuevo(); } }
+function nuevo(){ return {redes:[], contactos:{}, dec:{}, propEmp:{}}; }
+function guardar(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(st)); }catch(e){} }
+function keyDe(c){ return c.url || ('n:'+norm(c.nombre)+'|'+compKey(c.empresa)); }
+
+/* ------------------------------------------------------------------ datos del mapa (solo lectura, públicos) */
+let mapa = null; // {targets:[], byKey:Map, people:Map(lower nombre->persona), positions:[]}
+async function fetchTable(table, query){
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, { headers:{ apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${SUPABASE_ANON_KEY}` }});
+  if(!res.ok) throw new Error(table+': '+res.status);
+  return res.json();
+}
+async function cargarMapa(){
+  const [groups, companies, items, people, pp] = await Promise.all([
+    fetchTable('market_groups','select=*'),
+    fetchTable('market_companies','select=*'),
+    fetchTable('market_independent_items','select=*'),
+    fetchTable('market_people','select=id,nombre,linkedin_url'),
+    fetchTable('v_people_positions','select=person_id,nombre,cargo,empresa,grupo,actual'),
+  ]);
+  const gById = new Map(groups.map(g=>[g.id,g]));
+  const targets = [];
+  for(const g of groups) targets.push({tipo:'group', id:g.id, nombre:g.name, grupo:g.name, situacion:g.situacion||null});
+  for(const c of companies){ const g=gById.get(c.group_id); targets.push({tipo:'company', id:c.id, nombre:c.nombre, grupo:g?g.name:'', situacion:c.situacion||(g&&g.situacion)||null}); }
+  for(const it of items) targets.push({tipo:'independent_item', id:it.id, nombre:it.nombre, grupo:'', situacion:it.situacion||null});
+  targets.forEach(t=>{ t.ref=t.tipo+':'+t.id; t.keys=clavesDe(t.nombre); });
+  mapa = { targets, byRef:new Map(targets.map(t=>[t.ref,t])), people:new Map(people.map(p=>[norm(p.nombre),p])), positions:pp };
+}
+// Claves alternativas: nombre completo, sin paréntesis, y cada parte separada por / + ,
+// ("Biggie (50%, tiendas) + Biggie Farma" → "biggie", "biggie farma"; "Grupo Zapag" → también "zapag").
+function clavesDe(nombre){
+  const base=String(nombre||'');
+  const sinPar=base.replace(/\([^)]*\)/g,' ');
+  const partes=sinPar.split(/\s[\/+]\s|\s*[\/+,]\s*/);
+  const ks=new Set([compKey(base), compKey(sinPar), ...partes.map(compKey)]);
+  for(const k of [...ks]){ const sg=k.replace(/^(grupo|group|holding) /,''); if(sg!==k) ks.add(sg); }
+  return [...ks].filter(k=>k.length>=3);
+}
+// Busca la empresa del mapa que corresponde al texto "Company" de LinkedIn.
+const matchCache = new Map();
+function buscarEmpresa(txt){
+  const k=compKey(txt); if(!k||!mapa) return null;
+  if(matchCache.has(k)) return matchCache.get(k);
+  let best=null, score=0;
+  for(const t of mapa.targets){
+    let s=0;
+    for(const tk of t.keys){
+      if(tk===k) s=Math.max(s,100);
+      else if(tk.length>=4 && (' '+k+' ').includes(' '+tk+' ')) s=Math.max(s,60+tk.length);
+      else if(k.length>=5 && (' '+tk+' ').includes(' '+k+' ')) s=Math.max(s,50+k.length);
+    }
+    if(s>score || (s===score && s>0 && t.tipo==='company' && best.tipo==='group')){ best=t; score=s; }
+  }
+  const r = score>0 ? best : null; matchCache.set(k,r); return r;
+}
+
+/* ------------------------------------------------------------------ carga de archivo */
+const $=id=>document.getElementById(id);
+$('file').addEventListener('change', async ev=>{
+  const f=ev.target.files[0]; if(!f) return;
+  const owner=($('owner').value||'').trim();
+  if(!owner){ $('status').textContent='Escribí primero de quién es esta red (ej. "Juan") y volvé a elegir el archivo.'; ev.target.value=''; return; }
+  try{
+    const lista=leerConexiones(await f.text());
+    for(const c of lista){
+      const k=keyDe(c);
+      const prev=st.contactos[k];
+      if(prev){ if(!prev.owners.includes(owner)) prev.owners.push(owner); }
+      else st.contactos[k]={...c, owners:[owner]};
+    }
+    st.redes=st.redes.filter(r=>r.owner!==owner).concat([{owner, fecha:today(), n:lista.length}]);
+    guardar(); $('status').textContent=`Listo: ${lista.length} contactos de ${owner}.`;
+  }catch(e){ $('status').innerHTML=''; $('status').append(el('span','err',e.message)); }
+  ev.target.value=''; render();
+});
+$('wipe').addEventListener('click', ()=>{
+  localStorage.removeItem(LS_KEY); st=nuevo(); $('status').textContent='Se borró todo lo guardado en este navegador.'; render();
+});
+document.querySelectorAll('.tab').forEach(b=> b.addEventListener('click', ()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id==='v-'+b.dataset.v));
+}));
+
+/* ------------------------------------------------------------------ vistas */
+function contactosLista(){ return Object.entries(st.contactos).map(([k,c])=>({...c, key:k, match:buscarEmpresa(c.empresa)})); }
+function targetDe(c){ const d=st.dec[c.key]; if(d && d.target) return mapa.byRef.get(d.target)||null; return c.match; }
+
+function render(){
+  const fl=$('fileList'); fl.textContent='';
+  st.redes.forEach(r=> fl.append(el('li',null,`Red de ${r.owner}: ${r.n} contactos (cargada el ${r.fecha})`)));
+  if(!mapa){ ['red','cola','fuera','sql'].forEach(v=>{ $('v-'+v).textContent=''; $('v-'+v).append(el('p','muted','Cargando los datos del mapa…')); }); return; }
+  const lista=contactosLista();
+  renderRed(lista); renderCola(lista); renderFuera(lista); renderSQL(lista);
+}
+
+function renderRed(lista){
+  const v=$('v-red'); v.textContent='';
+  if(!lista.length){ v.append(el('p','muted','Todavía no cargaste ninguna red.')); return; }
+  const enMapa=lista.filter(c=>targetDe(c));
+  v.append(el('p',null,`${enMapa.length} de tus ${lista.length} contactos trabajan en empresas que ya están en el mapa.`));
+  v.append(el('p','muted','Esta vista es solo para vos: no se publica. Sirve para saber a quién pedirle una referencia o una presentación.'));
+  const porGrupo=new Map();
+  for(const c of enMapa){ const t=targetDe(c); const g=t.grupo||t.nombre; if(!porGrupo.has(g)) porGrupo.set(g,{sit:t.situacion,items:[]}); porGrupo.get(g).items.push({c,t}); }
+  [...porGrupo.entries()].sort((a,b)=>b[1].items.length-a[1].items.length).forEach(([g,info])=>{
+    const h=el('div','grp'+(info.sit?' caido':''), `${g} · ${info.items.length}`);
+    if(info.sit) h.append(el('span','pill gray', String(info.sit).replace(/_/g,' ')));
+    v.append(h);
+    const ul=el('ul','people');
+    info.items.sort((a,b)=>NIVELES_MAPA.indexOf(nivelDe(a.c.cargo))-NIVELES_MAPA.indexOf(nivelDe(b.c.cargo))).forEach(({c,t})=>{
+      const li=el('li');
+      li.append(el('strong',null,c.nombre), document.createTextNode(` · ${c.cargo||'sin cargo'} · ${t.nombre}`));
+      li.append(el('span','pill','la conoce: '+c.owners.join(', ')));
+      ul.append(li);
+    });
+    v.append(ul);
+  });
+}
+
+function candidatos(lista){
+  return lista.filter(c=>{ const t=targetDe(c); const d=st.dec[c.key]; const niv=(d&&d.nivel)||nivelDe(c.cargo); return t && NIVELES_MAPA.includes(niv); });
+}
+function estadoBase(c, t){
+  const p=mapa.people.get(norm(c.nombre));
+  if(!p) return {tipo:'nuevo', txt:'Nueva en la base'};
+  const mismo=mapa.positions.some(x=>x.person_id===p.id && norm(x.empresa)===norm(t.nombre) && x.actual);
+  if(mismo) return {tipo:'dup', txt:'Ya está en la base con un cargo en esta empresa'};
+  return {tipo:'existe', txt:'Ya hay alguien con este nombre en la base: confirmá que es la misma persona'};
+}
+function renderCola(lista){
+  const v=$('v-cola'); v.textContent='';
+  const cs=candidatos(lista);
+  const pend=cs.filter(c=>!st.dec[c.key]||!st.dec[c.key].estado).length;
+  $('nCola').textContent = pend ? `(${pend})` : '';
+  if(!cs.length){ v.append(el('p','muted','No hay ejecutivos de empresas del mapa para revisar todavía.')); return; }
+  v.append(el('p',null,'Ejecutivos de tu red que trabajan en empresas del mapa. Aprobá los que querés sumar a Personas. Podés corregir la empresa o el nivel antes de aprobar.'));
+  v.append(el('p','muted','Lo que dice LinkedIn lo escribe la propia persona: entra al mapa como "falta contrastar" hasta que lo confirme una segunda fuente (web de la empresa, BCP, prensa).'));
+  // Una sola lista de empresas compartida por todas las filas (más liviano que un menú por fila).
+  const dl=el('datalist'); dl.id='dl-empresas'; porEtiqueta=new Map();
+  mapa.targets.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).forEach(o=>{ const lab=etiqueta(o); porEtiqueta.set(lab,o); const op=el('option'); op.value=lab; dl.append(op); });
+  v.append(dl);
+  cs.forEach(c=>{
+    const d=st.dec[c.key]||{}; const t=targetDe(c); const eb=estadoBase(c,t);
+    const box=el('div','q'+(d.estado==='descartado'?' descartado':''));
+    const info=el('div');
+    const who=el('div','who',c.nombre);
+    who.append(el('span','pill '+(eb.tipo==='nuevo'?'new':eb.tipo==='existe'?'warn':''), eb.txt));
+    if(t.situacion) who.append(el('span','pill gray','empresa: '+String(t.situacion).replace(/_/g,' ')));
+    info.append(who, el('div','muted',`LinkedIn dice: ${c.cargo||'sin cargo'} en ${c.empresa||'—'} · la conoce: ${c.owners.join(', ')}`));
+    if(c.url){ const a=el('a',null,'ver perfil'); a.href=c.url; a.target='_blank'; a.rel='noopener noreferrer'; info.append(a); }
+    const ctl=el('div','ctl');
+    const ok=el('button','ok'+(d.estado==='aprobado'?' on':''), d.estado==='aprobado'?'Aprobado':'Aprobar');
+    const no=el('button','no'+(d.estado==='descartado'?' on':''), 'Descartar');
+    if(eb.tipo==='dup') ok.disabled=true;
+    ok.addEventListener('click',()=>{ setDec(c,{estado: d.estado==='aprobado'?null:'aprobado'}); });
+    no.addEventListener('click',()=>{ setDec(c,{estado: d.estado==='descartado'?null:'descartado'}); });
+    ctl.append(ok,no);
+    const ed=el('div','edit');
+    const sel=el('input'); sel.type='text'; sel.setAttribute('list','dl-empresas'); sel.setAttribute('aria-label','Empresa del mapa'); sel.size=34;
+    sel.value=etiqueta(t); sel.title='Escribí para cambiar la empresa';
+    sel.addEventListener('change',()=>{ const o=porEtiqueta.get(sel.value); if(o) setDec(c,{target:o.ref}); else sel.value=etiqueta(t); });
+    const niv=el('select'); niv.setAttribute('aria-label','Nivel del cargo');
+    Object.keys(NIVEL_LABEL).forEach(n=>{ const op=el('option',null,NIVEL_LABEL[n]); op.value=n; if(n===((d.nivel)||nivelDe(c.cargo))) op.selected=true; niv.append(op); });
+    niv.addEventListener('change',()=>setDec(c,{nivel:niv.value}));
+    const cargo=el('input'); cargo.type='text'; cargo.value=d.cargo!=null?d.cargo:c.cargo; cargo.setAttribute('aria-label','Cargo'); cargo.size=30;
+    cargo.addEventListener('change',()=>setDec(c,{cargo:cargo.value.trim()}, false));
+    ed.append(sel,niv,cargo);
+    box.append(info,ctl,ed); v.append(box);
+  });
+}
+let porEtiqueta=new Map();
+function etiqueta(o){ return o.nombre + (o.tipo==='group' ? ' (grupo)' : o.grupo && o.grupo!==o.nombre ? ' — '+o.grupo : ''); }
+function setDec(c, patch, rerender=true){ st.dec[c.key]={...(st.dec[c.key]||{}), ...patch}; guardar(); if(rerender) render(); else renderSQL(contactosLista()); }
+
+function renderFuera(lista){
+  const v=$('v-fuera'); v.textContent='';
+  const agg=new Map();
+  for(const c of lista){ if(targetDe(c)||!c.empresa) continue; const k=compKey(c.empresa); if(!k) continue; if(!agg.has(k)) agg.set(k,{nombre:c.empresa, n:0, ejecutivos:0}); const a=agg.get(k); a.n++; if(NIVELES_MAPA.includes(nivelDe(c.cargo))) a.ejecutivos++; }
+  const top=[...agg.entries()].filter(([,a])=>a.n>=2).sort((a,b)=>b[1].n-a[1].n).slice(0,150);
+  if(!top.length){ v.append(el('p','muted','Nada por ahora.')); return; }
+  v.append(el('p',null,'Empresas donde trabaja gente de tu red y que todavía no están en el mapa (mínimo 2 contactos). Marcá las que querés proponer: entran a la lista de propuestas pendientes del mapa, no al mapa directo.'));
+  v.append(el('p','muted','Ojo: es una pista, no un dato. Antes de agregar una empresa hay que confirmar a qué grupo pertenece con una fuente.'));
+  const ul=el('ul','people');
+  top.forEach(([k,a])=>{
+    const li=el('li'); const lab=el('label');
+    const cb=el('input'); cb.type='checkbox'; cb.checked=!!st.propEmp[k];
+    cb.addEventListener('change',()=>{ if(cb.checked) st.propEmp[k]=a.nombre; else delete st.propEmp[k]; guardar(); renderSQL(contactosLista()); });
+    lab.append(cb, document.createTextNode(' '+a.nombre+' '), el('span','pill',`${a.n} contactos`), a.ejecutivos?el('span','pill',`${a.ejecutivos} ejecutivos`):'');
+    li.append(lab); ul.append(li);
+  });
+  v.append(ul);
+}
+
+function construirSQL(lista){
+  const fecha=today();
+  const aprob=candidatos(lista).filter(c=>st.dec[c.key]&&st.dec[c.key].estado==='aprobado');
+  const props=Object.entries(st.propEmp);
+  if(!aprob.length && !props.length) return {sql:'', n:0, p:0};
+  const L=[];
+  L.push('-- Cazador de LinkedIn: '+aprob.length+' personas aprobadas y '+props.length+' empresas propuestas ('+fecha+').');
+  L.push('-- Pegar TODO en el SQL Editor de Supabase y apretar Run. Se puede correr dos veces sin duplicar.');
+  L.push('-- Regla: lo de LinkedIn es autodeclarado → verificado_at queda vacío hasta contrastar con otra fuente.');
+  L.push('begin;');
+  for(const c of aprob){
+    const d=st.dec[c.key]; const t=targetDe(c); const niv=d.nivel||nivelDe(c.cargo); const cargo=(d.cargo!=null?d.cargo:c.cargo)||null;
+    const fuente=`LinkedIn (perfil propio; red de ${c.owners.join(', ')}; export ${fecha})`;
+    const url=c.url||null;
+    L.push('');
+    L.push(`-- ${c.nombre} · ${cargo||''} · ${t.nombre}`);
+    L.push(`insert into market_people (nombre, linkedin_url, fuente, fuente_url) values (${sqlStr(c.nombre)}, ${sqlStr(url)}, ${sqlStr(fuente)}, ${sqlStr(url)})`);
+    L.push(`  on conflict ((lower(nombre))) do update set linkedin_url = coalesce(market_people.linkedin_url, excluded.linkedin_url);`);
+    const gid=t.tipo==='group'?t.id:null, cid=t.tipo==='company'?t.id:null, iid=t.tipo==='independent_item'?t.id:null;
+    L.push(`insert into market_positions (person_id, cargo, cargo_nivel, group_id, company_id, independent_item_id, actual, fuente, fuente_url, nota)`);
+    L.push(`select p.id, ${sqlStr(cargo)}, ${sqlStr(niv)}, ${sqlNum(gid)}, ${sqlNum(cid)}, ${sqlNum(iid)}, true, ${sqlStr(fuente)}, ${sqlStr(url)}, 'Autodeclarado en LinkedIn. Falta contrastar con una segunda fuente.'`);
+    L.push(`  from market_people p where lower(p.nombre) = lower(${sqlStr(c.nombre)})`);
+    L.push(`   and not exists (select 1 from market_positions q where q.person_id = p.id and q.actual`);
+    L.push(`        and q.group_id is not distinct from ${sqlNum(gid)} and q.company_id is not distinct from ${sqlNum(cid)} and q.independent_item_id is not distinct from ${sqlNum(iid)});`);
+  }
+  if(props.length){
+    L.push('');
+    L.push('-- Empresas propuestas (quedan pendientes en la lista de propuestas, no entran al mapa solas)');
+    for(const [k,nombre] of props){
+      const a=lista.filter(c=>compKey(c.empresa)===k).length;
+      const desc=`Evaluar agregar al mapa: ${nombre}`;
+      L.push(`insert into product_improvement_proposals (categoria, descripcion, justificacion, esfuerzo_estimado, status)`);
+      L.push(`select 'dato-nuevo', ${sqlStr(desc)}, ${sqlStr(`${a} contactos de LinkedIn del equipo trabajan ahí (export ${fecha}). Falta confirmar grupo y rubro con una fuente.`)}, 'bajo', 'pendiente'`);
+      L.push(`where not exists (select 1 from product_improvement_proposals where descripcion = ${sqlStr(desc)});`);
+    }
+  }
+  L.push('');
+  L.push('commit;');
+  L.push('');
+  L.push('-- Verificación: debería mostrar las personas recién sumadas desde LinkedIn');
+  L.push(`select nombre, cargo, empresa, grupo from v_people_positions where fuente like 'LinkedIn%' order by nombre;`);
+  return {sql:L.join('\n'), n:aprob.length, p:props.length};
+}
+function renderSQL(lista){
+  const v=$('v-sql'); v.textContent='';
+  const {sql,n,p}=construirSQL(lista);
+  if(!sql){ v.append(el('p','muted','Cuando apruebes personas en "Para revisar" o marques empresas en "Empresas fuera del mapa", acá aparece el texto para pasarlas al mapa.')); return; }
+  v.append(el('p',null,`Listo para pasar: ${n} personas y ${p} empresas propuestas.`));
+  const ol=el('ol','steps');
+  ['Apretá "Copiar".','Entrá a Supabase → SQL Editor → New query.','Pegá todo y apretá Run.','Abajo te aparece la lista de personas que entraron desde LinkedIn.'].forEach(s=>ol.append(el('li',null,s)));
+  v.append(ol);
+  const ta=el('textarea'); ta.readOnly=true; ta.value=sql; ta.setAttribute('aria-label','Texto para Supabase');
+  const row=el('div','row');
+  const cp=el('button','primary','Copiar'); cp.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(sql); cp.textContent='Copiado'; }catch(e){ ta.select(); document.execCommand('copy'); cp.textContent='Copiado'; } setTimeout(()=>cp.textContent='Copiar',1800); });
+  const dl=el('button',null,'Descargar .sql'); dl.addEventListener('click',()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([sql],{type:'text/plain'})); a.download=`linkedin_${today()}.sql`; a.click(); });
+  row.append(cp,dl);
+  v.append(row, ta);
+}
+
+/* ------------------------------------------------------------------ inicio */
+render();
+cargarMapa().then(render).catch(e=>{
+  ['red','cola','fuera','sql'].forEach(v=>{ const s=$('v-'+v); s.textContent=''; s.append(el('p','err','No pude leer los datos del mapa ('+e.message+'). Revisá tu conexión y recargá la página.')); });
+});
+</script>
+</body>
+</html>
